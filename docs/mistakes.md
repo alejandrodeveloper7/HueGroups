@@ -28,3 +28,7 @@ ignores any description field for FileDescription; only the rcedit step in CI se
 **M-006 · Test picked the outline instead of the fill**
 The "most common pixel" of the bolt is its purple outline, not its yellow. When a test samples a
 "main color", filter by the expected hue range first.
+
+**M-007 · Designing the release around a tag push the agent cannot do**
+v0.1.1 release stalled because tag pushes from the Claude session are blocked. Release automation must
+be triggered by something the normal workflow already does (merge to main).

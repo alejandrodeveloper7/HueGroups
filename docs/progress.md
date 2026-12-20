@@ -42,7 +42,7 @@ drag & drop from Explorer, native open/save dialogs, export to folder. The user 
 - No UI / end-to-end tests; only the engine is tested.
 
 ## Next steps
-0. Merge the CI PR and push tag `v0.1.1`; check the exe on Windows (opens without the DLL).
+0. Merge the release-on-version-bump PR → v0.1.1 release; check the exe on Windows (opens without the DLL).
 1. "Texture" mode: superpixels → merge neighbor regions by stats → group similar regions →
    recolor by soft region mask. Preview at reduced resolution, full res on export.
 2. Click / brush correction ("this is denim") on top of the Texture mode.
