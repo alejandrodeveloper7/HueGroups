@@ -32,3 +32,15 @@ The "most common pixel" of the bolt is its purple outline, not its yellow. When 
 **M-007 · Designing the release around a tag push the agent cannot do**
 v0.1.1 release stalled because tag pushes from the Claude session are blocked. Release automation must
 be triggered by something the normal workflow already does (merge to main).
+
+**M-008 · Centroid linkage chains similar materials together**
+Joining texture clusters by centroid let a chain of grays slowly pull skin, shirt, hair and the gray
+area into one group in a batch. Average linkage fixed it (D-018). Check batches, not just single images.
+
+**M-009 · One cluster budget for a whole batch**
+18 clusters were enough for one texture but not for two different ones together. Scale k with the
+batch (18·√n, max 48).
+
+**M-010 · Synthetic test noise that is too easy**
+Equal noise on R, G and B keeps the hue intact, so color mode already separated the "noisy" test
+materials. Real fabric noise is per channel. Make synthetic tests at least as hard as the real case.

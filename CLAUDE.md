@@ -2,6 +2,7 @@
 
 Portable Windows 11 desktop app (Tauri 2 + vanilla JS) that groups the colors of 2D assets
 (including shading and gradients) and recolors whole groups while keeping their variations.
+Texture mode does the same for realistic textures by grouping material regions.
 
 ## Before touching code
 1. Read `docs/progress.md` (current state, next steps).
@@ -25,9 +26,14 @@ Portable Windows 11 desktop app (Tauri 2 + vanilla JS) that groups the colors of
   (Pushing tags from Claude sessions is blocked by the proxy, so releases must not depend on it.)
 
 ## Code rules
-- `src/engine.js` is pure: no DOM, no Tauri, no globals. Only RGBA buffers in, data out.
-  Anything about color math, grouping or recoloring lives there.
-- `src/app.js` owns UI state (`S`) and DOM. It calls the engine, never re-implements it.
+- `src/engine.js` (color math, color-mode grouping, LUT recolor) and `src/texture.js` (texture-mode
+  analysis, clustering, region recolor) are pure: no DOM, no Tauri, no globals. Buffers in, data out.
+  `texture.js` reuses `engine.js` (OKLab, `makeTransform`); never copy color math between them.
+- `src/modes/*.js` are the mode backends with ONE shared interface (see architecture.md). A new mode is a
+  new backend with that interface; `app.js` must not branch on mode beyond choosing the backend and
+  showing mode-only tools.
+- Heavy per-pixel work on big images goes to a worker (`src/workers/`), never the main thread.
+- `src/app.js` owns UI state (`S`) and DOM wiring. `src/io.js` = file I/O, `src/ui/` = reusable widgets.
 - Rust (`src-tauri/src/main.rs`) only does what the webview cannot: file I/O, image decode/encode,
   native window setup. Keep commands small and generic.
 - No new runtime dependency without a decision entry. The JS side has zero dependencies on purpose.
