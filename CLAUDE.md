@@ -17,6 +17,12 @@ Portable Windows 11 desktop app (Tauri 2 + vanilla JS) that groups the colors of
 - `docs/mistakes.md`: add any bug or wrong approach worth not repeating, with the fix.
 - `docs/architecture.md`: update if layers, data flow or file layout changed.
 
+## Checks and releases
+- Run `npm test` (Node 22, no install) before every commit. CI runs it too.
+- Grouping changes that are intended: review the golden diff, then `UPDATE_GOLDEN=1 npm test` and commit `tests/golden.json`.
+- Release: bump the version (see below), merge to `main`, push tag `vX.Y.Z`. GitHub Actions builds on Windows
+  and publishes `HueGroups-X.Y.Z-portable-win64.zip`. Never hand-build release zips.
+
 ## Code rules
 - `src/engine.js` is pure: no DOM, no Tauri, no globals. Only RGBA buffers in, data out.
   Anything about color math, grouping or recoloring lives there.
@@ -25,4 +31,5 @@ Portable Windows 11 desktop app (Tauri 2 + vanilla JS) that groups the colors of
   native window setup. Keep commands small and generic.
 - No new runtime dependency without a decision entry. The JS side has zero dependencies on purpose.
 - UI text in English. Dark theme only; colors come from the CSS variables in `src/styles.css`.
-- Bump the version in `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json` together.
+- Bump the version in `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` and the `assemblyIdentity` in
+  `src-tauri/windows-app-manifest.xml` together (CI fails if the first two differ).

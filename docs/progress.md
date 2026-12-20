@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-20 · Version: 0.1.0_
+_Last updated: 2026-12-20 · Version: 0.1.1 (first CI release, pending tag)_
 
 ## State
 v0.1 works and the user is happy with it on UI assets, flat icons, cartoon / stylized art and
@@ -27,12 +27,22 @@ drag & drop from Explorer, native open/save dialogs, export to folder. The user 
   Workaround: merge groups. Matching-outfit character batches are fine.
 - No split-group tool yet. No connected-region mode yet.
 
-## Pending project rules (apply on next build)
-- [ ] GitHub repository (private) + GitHub Actions workflow that builds and publishes releases.
-- [ ] Windows exe metadata: v0.1 only has tauri-build defaults (description = "HueGroups", company
-      "huegroups", minimal manifest). Set a real description, publisher and a full manifest (M-005).
+## Done (v0.1.1)
+- Private GitHub repo + `Build & Release` workflow (Windows runner, MSVC). Tag `vX.Y.Z` → GitHub Release.
+- No more `WebView2Loader.dll`: MSVC build links the loader statically (D-014).
+- Exe metadata: ProductName, FileDescription, version, CompanyName, LegalCopyright, OriginalFilename,
+  plus full manifest (asInvoker, Win10/11, PerMonitorV2 DPI, long paths) (D-015).
+- Engine tests (`npm test`): 17 tests on 11 real fixture assets, incl. a golden grouping snapshot (D-016).
+- Removed duplicated "nearest group" code → `E.nearestGroup`.
 
-## Next steps (proposed, waiting on user)
+## Technical debt (open)
+- `app.js` (~540 lines) mixes UI, picker, export and presets. Split before Texture mode.
+- All processing runs on the main thread; 4K textures will freeze the UI. Worker or Rust for Texture mode.
+- CSP is `null`. Low risk (local files only) but should be tightened.
+- No UI / end-to-end tests; only the engine is tested.
+
+## Next steps
+0. Merge the CI PR and push tag `v0.1.1`; check the exe on Windows (opens without the DLL).
 1. "Texture" mode: superpixels → merge neighbor regions by stats → group similar regions →
    recolor by soft region mask. Preview at reduced resolution, full res on export.
 2. Click / brush correction ("this is denim") on top of the Texture mode.
