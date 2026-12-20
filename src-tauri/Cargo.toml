@@ -1,6 +1,6 @@
 [package]
 name = "huegroups"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2021"
 description = "HueGroups - recolor 2D assets by color groups"
 authors = ["alejandrodeveloper7"]

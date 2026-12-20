@@ -45,40 +45,73 @@ Supported input formats: `png jpg jpeg bmp tga gif` (`EXTS` in app.js must match
 | internal `makeStrip(pal, members)` | 24-step representative gradient for the list |
 | internal `ACHROMA = 0.035` | Gray threshold (D-004) |
 
+## Texture engine (`src/texture.js`) – pure, reusable
+| Export | Purpose |
+|---|---|
+| `TEXTURE_DEFAULTS` | All tuning values (workSize, radius, sigmaR, lightW, chromaW, chromaNorm, k0, minShare, mergeSatW, tau) |
+| `analyzeTexture(rgba, w, h, opts)` | Per image: work-res `lab`, `alpha`, features `F`, `preview` RGBA, factor `f` |
+| `clusterTextures(analyses, opts)` | Batch k-means → `{centers, counts}` |
+| `groupClusters(cl, grouping)` | Cluster → group `table` (Int16Array) for a slider value |
+| `buildTextureModel(analyses, cl, table)` | `{groups[{base, weight, share, strip}], assigns[{W,H,f,g1,g2,w1}], table}` sorted by share |
+| `mergeTable(table, ids)` | Table with groups `ids` joined |
+| `addClusterAt(cl, table, an, x, y)` | New cluster + group from a work-res spot (New group tool) |
+| `recolorTexture(src, w, h, assign, groups, targets, {hueKeep})` | Recolor any resolution of the image |
+| `textureMask(assign, gi)` / `groupAt(assign, x, y)` | Hover mask / group under a work-res pixel |
+
+## Mode backends (`src/modes/`) – shared interface (D-020)
+| Method | Purpose |
+|---|---|
+| `rebuild(images, {mode, grouping})` → groups | Group the batch |
+| `setTargets(images, targets, hueKeep)` / `updateGroup(images, gi, …)` | Recolor (all / one group, fast path) |
+| `output(im, {preview})` → `{data, w, h}` | Pixels to show (texture: work res or full res) |
+| `exportPixels(im)` → full-res RGBA | For export |
+| `mask(im, gi)` → `{m, w, h}`, `groupAt(im, x, y)` | Hover highlight, Pick tool |
+| `merge(images, ids)`, `newStrip(gi)`, `stats()` | Merge, recolored strip, status text |
+| `snapshot()` / `restore(images, snap, opts)` / `release()` | Undo, freeing memory when leaving a mode |
+| `TextureBackend.addGroupAt(images, im, x, y)` | Texture only: New group tool |
+
+`ColorBackend` (`modes/color.js`) wraps engine.js on the main thread; `TextureBackend`
+(`modes/texture.js`) talks to `workers/texture-worker.js` (ops: add, remove, group, merge, addAt,
+restore, recolor).
+
+## UI modules
+| Name | Purpose |
+|---|---|
+| `ui/dom.js` `$`, `esc`, `clamp01`, `setSeg`, `toast(msg, err, sticky)` | DOM helpers |
+| `ui/picker.js` `createPicker(cb)`, `hsvToRgb`, `rgbToHsv`, `dragOn` | Color picker; callbacks base/current/open/input/close |
+| `io.js` | `IS_TAURI`, `EXTS`, `isImageName`, `loadFromPath/File` (assign `uid`), `savePng`, `downloadPng`, `download`, dialogs, `readText/writeText`, `dirOf/sepOf/stem` |
+
 ## App (`src/app.js`) – reusable helpers
 | Name | Purpose |
 |---|---|
-| `$` | `getElementById` |
-| `IS_TAURI` | Running in Tauri vs plain browser (headless tests) |
 | `REMAP_DIST` (0.06) / `PRESET_DIST` (0.08) | Max distance to carry edits to new groups after a regroup / from a preset |
-| `loadFromPath` / `loadFromFile` / `addImages` | Image loading, both runtimes |
-| `rebuild(keepEdits)` | Rebuild palette + grouping + LUT; remaps edits to nearest new group |
-| `prepGroupColorLists`, `updateLUTForGroup`, `subPalette`, `subGrouping` | Fast live LUT update for one group |
-| `outputOf(im)` | Cached recolored buffer per image (`im.dirty`) |
+| `addImages(items)` | Load paths or Files, then rebuild |
+| `rebuild(keepEdits)` / `setGroups(groups, edits)` / `editsOf(skip)` | Regroup with the active backend; carry edits to nearest new groups |
+| `backend()` | Active mode backend |
+| `setMode(mode)` | Switch mode (releases texture worker when leaving texture) |
+| `setTool(t)` / `onImageClick(e)` / `focusGroup(gi, open)` | Pick / New group tools |
+| `setBusy(±1)` | Busy state: disables actions, shows the Analyzing badge in texture mode |
 | `pushUndo` / `undo` / `redo` / `snapshot` / `restore` | Undo stack (max 100) |
 | `requestDraw` / `invalidate` | rAF-batched redraw |
 | `fitView` / `zoomAt` | View transform |
-| `openPicker` / `applyPicker` / `drawPicker`, `hsvToRgb`, `rgbToHsv` | Custom HSV color picker |
-| `dragOn(canvas, fn)` | Pointer-drag helper for canvases |
-| `setSeg(id, attr, val)` | Segmented-control state |
 | `stripCss(cols)` | Gradient CSS for a strip |
-| `esc` | HTML escape |
-| `dirOf`, `sepOf`, `stem` | Path helpers (Windows `\` and `/`) |
 | `applyPreset(text)` | Load palette JSON `{mode, grouping, hueKeep, mappings[{from,to}]}` |
-| `toast(msg, err)` | Non-blocking notification |
 
 ## UI / style
 - CSS variables in `src/styles.css` `:root`: `--bg --panel --panel2 --line --line2 --text --dim
   --faint --accent --accent2 --danger --radius --font`. Use them; do not hard-code colors.
 - Icons: CSS classes `ic ic-*` in styles.css.
-- Keyboard: Ctrl+O add, Ctrl+E export, Ctrl+Z / Ctrl+Y undo/redo, Space compare.
+- Keyboard: Ctrl+O add, Ctrl+E export, Ctrl+Z / Ctrl+Y undo/redo, Space compare, I pick, N new group (texture).
+- Classes: `button.on` (active tool), `.group.flash`, `.viewer.busy` + `.busy-badge` / `.spin`, `canvas#view.tool`.
 
 ## Tests (`tests/`)
 | Name | Purpose |
 |---|---|
 | `engine.test.mjs` | All engine tests (`npm test`) |
 | `helpers/png.mjs` `decodePng(path)` | Zero-dep PNG → `{w, h, data RGBA}` (8-bit, non-interlaced, types 0/2/3/4/6) |
-| `fixtures/*.png` | 11 real assets: bars (gradients), button, hands (white + glow), star, bolt, bomb, emerald, lock |
+| `fixtures/*.png` | 11 real assets: bars (gradients), button, hands (white + glow), star, bolt, bomb, emerald, lock; plus `texture_clothes.png` / `texture_body.png` (384 px copies of the realistic textures) |
+| `texture.test.mjs` | Texture mode tests (synthetic noisy materials + golden on the textures) |
+| `golden-texture.json` | Texture grouping snapshot |
 | `golden.json` | Grouping snapshot per fixture × mode |
 
 ## Build, CI, packaging

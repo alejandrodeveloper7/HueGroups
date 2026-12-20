@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-20 · Version: 0.1.1 (first CI release, pending tag)_
+_Last updated: 2026-12-20 · Version: 0.2.0 (texture mode, in PR)_
 
 ## State
 v0.1 works and the user is happy with it on UI assets, flat icons, cartoon / stylized art and
@@ -19,10 +19,24 @@ drag & drop from Explorer, native open/save dialogs, export to folder. The user 
 - Export PNG with suffix, without overwriting existing files.
 - Save / load palette presets as JSON.
 
+## Done (v0.2.0) – Texture mode
+- Third mode "Texture" for realistic / noisy textures (D-018): bilateral smoothing at ~1024 px,
+  hue-weighted features, batch k-means, average-linkage grouping, soft region masks, full-res recolor.
+- On the zombie clothes texture: denim, shirt, shoes, blood shades separate; on the body: skin, hair,
+  gray area, dirt/blood specks. Recoloring skin or denim leaves blood/dirt untouched.
+- Runs in a module worker (D-019): 4K texture analysed in ~2 s, preview at work res, full-res render
+  after 700 ms idle and on export (~2.5 s per 4K image in Chrome).
+- Tools: Pick (click image → its group, opens color; key I) in all modes; New group (click a missed
+  material → own group; key N) in texture mode.
+- `app.js` split into `io.js`, `ui/dom.js`, `ui/picker.js`, `modes/color.js`, `modes/texture.js` (D-020).
+- Tests: 24 (7 new for texture mode, incl. golden on 384 px copies of both textures). UI checked
+  headless in Chrome (load, recolor, hover, pick, new group, merge, undo/redo across modes, presets, export).
+
 ## Known limitations
-- Realistic, noisy textures (e.g. 4096² character atlases: denim, skin, hair) collapse into one
-  group: 70–80 % of pixels are near-gray and form one continuous cloud in color space.
-  Color-only grouping cannot separate them. See `decisions.md` D-010 for the planned approach.
+- Texture mode: blood comes out as 3–4 groups (bright, dark, dried). Merge them or raise Grouping.
+  Very dark pixels (near black) have unreliable hue and may join the wrong dark group.
+- Texture mode preview is at ~1024 px; the full-res image appears ~0.7 s after the last edit.
+- Not verified yet in the real Tauri window: module worker loading from the custom protocol.
 - Batches of unrelated images can mix shades across images (bolt orange joins bomb fuse brown).
   Workaround: merge groups. Matching-outfit character batches are fine.
 - No split-group tool yet. No connected-region mode yet.
@@ -36,14 +50,12 @@ drag & drop from Explorer, native open/save dialogs, export to folder. The user 
 - Removed duplicated "nearest group" code → `E.nearestGroup`.
 
 ## Technical debt (open)
-- `app.js` (~540 lines) mixes UI, picker, export and presets. Split before Texture mode.
-- All processing runs on the main thread; 4K textures will freeze the UI. Worker or Rust for Texture mode.
+- Color mode still runs on the main thread (fine so far: LUT is fast). Move to a worker if big batches lag.
+- Texture worker keeps a full-res copy of every texture (64 MB per 4K image) while in texture mode.
 - CSP is `null`. Low risk (local files only) but should be tightened.
 - No UI / end-to-end tests; only the engine is tested.
 
 ## Next steps
-0. Merge the release-on-version-bump PR → v0.1.1 release; check the exe on Windows (opens without the DLL).
-1. "Texture" mode: superpixels → merge neighbor regions by stats → group similar regions →
-   recolor by soft region mask. Preview at reduced resolution, full res on export.
-2. Click / brush correction ("this is denim") on top of the Texture mode.
+1. User test of v0.2.0 on real textures in Windows (worker, speed, quality of groups).
+2. Brush correction (paint "this is denim") if clicks are not enough.
 3. Split a group; connected-region mode to separate two objects of the same color.

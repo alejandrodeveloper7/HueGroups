@@ -36,7 +36,7 @@ User chooses how much hue variation survives.
 **D-009 · 2026-12-18 · Each image contributes equal total weight to the palette**
 Prevents small sprites from being drowned out by big ones in a batch.
 
-**D-010 · 2026-12-19 · Realistic textures need spatial grouping (proposed, not built)**
+**D-010 · 2026-12-19 · Realistic textures need spatial grouping** _(built as D-018)_
 Materials in realistic textures are defined by region, not per-pixel color. Plan: superpixels +
 region merging + manual correction. AI segmentation (Segment Anything-type) rejected for now:
 adds hundreds of MB and works poorly on UV atlases.
@@ -74,3 +74,25 @@ recolor, shading order, grays, merge, masks and batches.
 Claude sessions cannot push tags (proxy refuses tag pushes and the refs API). The workflow now
 creates tag `v<version>` and the Release itself on a push to `main` when that tag does not exist yet.
 Hand-pushed tags still work.
+
+**D-018 · 2026-12-20 · Texture mode algorithm**
+Per image at ~1024 px: 2× bilateral filter in OKLab (radius 4, sigma 0.06) → feature
+[0.3·L, 3·a/(L+0.15)·1.15, 3·b/(L+0.15)·1.15] (hue matters more than shading; darker shades keep
+their feature). Batch k-means++ (18·√images clusters, ≤48, 40k samples, fixed seed → deterministic).
+Groups = sets of clusters joined by average linkage on a hue-chord distance with saturation at 0.5
+weight; Grouping slider = join threshold 0.03..0.13. Pixels get top-2 groups with a logistic soft
+weight, 3×3 majority vote; recolor upsamples weights bilinearly and blends the per-group
+`makeTransform` of each pixel's own color. Rejected: superpixel/SLIC (more code, no gain seen on
+the test textures); Segment-Anything-type AI (hundreds of MB, poor on UV atlases); centroid linkage
+(chains skin, shirt and hair into one group, M-008).
+
+**D-019 · 2026-12-20 · Texture mode runs in a module worker**
+4K textures take seconds; the UI must stay responsive. The worker owns full-res copies + analysis;
+the main thread only holds work-res assignments (hover masks, clicks) and outputs. Recolor
+requests are coalesced (latest wins). Preview at work res, full res after 700 ms idle and on export.
+
+**D-020 · 2026-12-20 · Mode backends with one interface**
+`modes/color.js` and `modes/texture.js` expose the same async API (rebuild, setTargets,
+updateGroup, output, exportPixels, mask, groupAt, merge, newStrip, stats, snapshot, restore,
+release). `app.js` only picks the backend, so undo, presets, export and the picker work in every
+mode without mode-specific code.
