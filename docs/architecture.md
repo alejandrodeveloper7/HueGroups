@@ -42,11 +42,12 @@ Changing mode/grouping or the image set calls `rebuild(keepEdits)`; edits map to
 nearest base color.
 
 ## Build
-- Cross-compiled on Linux: target `x86_64-pc-windows-gnu`, mingw linker, `build-std`
-  (`src-tauri/.cargo/config.toml`). Release profile: LTO, 1 codegen unit, strip, panic=abort.
+- GitHub Actions `Build & Release` on `windows-latest`: `npm test` → `cargo build --release --locked`
+  (target x86_64-pc-windows-msvc) → rcedit sets FileDescription → metadata check → zip.
+  Tag `vX.Y.Z` publishes a GitHub Release. Release profile: LTO, 1 codegen unit, strip, panic=abort.
 - No bundler: `frontendDist` is `../src`, served as-is. `withGlobalTauri: true`.
-- Output: `HueGroups.exe` + `WebView2Loader.dll` + `README.txt` zipped as portable.
-- Planned: GitHub Actions release workflow on a Windows runner (project rule).
+- Output: `HueGroups-X.Y.Z-portable-win64.zip` = `HueGroups/HueGroups.exe` + `README.txt`.
+- Legacy local cross-compile (gnu, needs WebView2Loader.dll): see D-012.
 
 ## Where new things go
 - New color / segmentation algorithms (e.g. Texture mode): new pure module `src/engine/*.js` or

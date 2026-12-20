@@ -11,7 +11,8 @@ Never assume full hue preservation looks right for large hue moves.
 
 **M-003 · Forgetting WebView2Loader.dll**
 With the windows-gnu build the exe does not start without `WebView2Loader.dll` beside it.
-Always package it in the portable zip and mention it in the README.
+Fixed in v0.1.1 by building with MSVC (static loader, D-014). If you ever go back to the gnu
+target, the DLL must ship again.
 
 **M-004 · Assuming color grouping works on realistic textures**
 Noisy, desaturated materials form one continuous cloud in OKLab. Diagnose with real assets
@@ -21,4 +22,9 @@ before promising results; a color-only tweak (slider) cannot fix it (D-010).
 v0.1 exe gets version info and a manifest only from tauri-build defaults: FileDescription is just
 "HueGroups", CompanyName "huegroups", and the manifest only declares Common-Controls (no
 requestedExecutionLevel / supportedOS). Project rule asks for full name, version, description and
-a proper manifest so antivirus heuristics trust it more. Set them explicitly before the next release.
+a proper manifest so antivirus heuristics trust it more. Fixed in v0.1.1 (D-015). Note: tauri-build
+ignores any description field for FileDescription; only the rcedit step in CI sets it.
+
+**M-006 · Test picked the outline instead of the fill**
+The "most common pixel" of the bolt is its purple outline, not its yellow. When a test samples a
+"main color", filter by the expected hue range first.
