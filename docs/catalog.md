@@ -84,7 +84,7 @@ Supported input formats: `png jpg jpeg bmp tga gif` (`EXTS` in app.js must match
 ## Build, CI, packaging
 | File | Purpose |
 |---|---|
-| `.github/workflows/build-release.yml` | Tests, Windows MSVC build, rcedit, metadata check, zip, artifact; Release on tag |
+| `.github/workflows/build-release.yml` | Tests, Windows MSVC build, rcedit, metadata check, zip, artifact; Release when the version has no tag yet (D-017) |
 | `src-tauri/windows-app-manifest.xml` | Windows app manifest (keep Common-Controls v6: dialogs need it) |
 | `src-tauri/build.rs` | Passes the manifest to tauri-build |
 | `packaging/README.txt` | README inside the zip; `{{VERSION}}` is replaced by CI |

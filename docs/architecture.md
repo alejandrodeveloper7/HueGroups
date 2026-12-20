@@ -44,7 +44,7 @@ nearest base color.
 ## Build
 - GitHub Actions `Build & Release` on `windows-latest`: `npm test` → `cargo build --release --locked`
   (target x86_64-pc-windows-msvc) → rcedit sets FileDescription → metadata check → zip.
-  Tag `vX.Y.Z` publishes a GitHub Release. Release profile: LTO, 1 codegen unit, strip, panic=abort.
+  A push to `main` whose version has no tag yet creates tag `vX.Y.Z` + GitHub Release (D-017). Release profile: LTO, 1 codegen unit, strip, panic=abort.
 - No bundler: `frontendDist` is `../src`, served as-is. `withGlobalTauri: true`.
 - Output: `HueGroups-X.Y.Z-portable-win64.zip` = `HueGroups/HueGroups.exe` + `README.txt`.
 - Legacy local cross-compile (gnu, needs WebView2Loader.dll): see D-012.
