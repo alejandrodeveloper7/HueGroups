@@ -1,0 +1,191 @@
+{
+ "bar_cyan.png ui": {
+  "colors": 182,
+  "groups": 2,
+  "bases": [
+   "#1AC3CE",
+   "#0093A3"
+  ]
+ },
+ "bar_cyan.png illustration": {
+  "colors": 182,
+  "groups": 2,
+  "bases": [
+   "#17BECA",
+   "#0093A3"
+  ]
+ },
+ "bar_purple_pink.png ui": {
+  "colors": 489,
+  "groups": 1,
+  "bases": [
+   "#DB1D79"
+  ]
+ },
+ "bar_purple_pink.png illustration": {
+  "colors": 489,
+  "groups": 1,
+  "bases": [
+   "#D61D7B"
+  ]
+ },
+ "bar_yellow_pink.png ui": {
+  "colors": 537,
+  "groups": 1,
+  "bases": [
+   "#ED4280"
+  ]
+ },
+ "bar_yellow_pink.png illustration": {
+  "colors": 537,
+  "groups": 1,
+  "bases": [
+   "#ED4480"
+  ]
+ },
+ "bolt.png ui": {
+  "colors": 218,
+  "groups": 3,
+  "bases": [
+   "#45033F",
+   "#FFDE00",
+   "#FFFFFB"
+  ]
+ },
+ "bolt.png illustration": {
+  "colors": 218,
+  "groups": 3,
+  "bases": [
+   "#45033F",
+   "#FFDE00",
+   "#FFFFFB"
+  ]
+ },
+ "bomb.png ui": {
+  "colors": 2875,
+  "groups": 5,
+  "bases": [
+   "#272C2F",
+   "#000000",
+   "#636B73",
+   "#E58B12",
+   "#893A0C"
+  ]
+ },
+ "bomb.png illustration": {
+  "colors": 2875,
+  "groups": 4,
+  "bases": [
+   "#282D30",
+   "#000000",
+   "#E2850F",
+   "#8A3A0C"
+  ]
+ },
+ "button_orange.png ui": {
+  "colors": 212,
+  "groups": 4,
+  "bases": [
+   "#FD9721",
+   "#E87905",
+   "#000000",
+   "#944D02"
+  ]
+ },
+ "button_orange.png illustration": {
+  "colors": 212,
+  "groups": 2,
+  "bases": [
+   "#FD9823",
+   "#000000"
+  ]
+ },
+ "emerald.png ui": {
+  "colors": 3756,
+  "groups": 5,
+  "bases": [
+   "#037C21",
+   "#0ABE0D",
+   "#000000",
+   "#67E709",
+   "#F1F9B6"
+  ]
+ },
+ "emerald.png illustration": {
+  "colors": 3756,
+  "groups": 4,
+  "bases": [
+   "#09C50D",
+   "#047520",
+   "#000000",
+   "#F1F9B6"
+  ]
+ },
+ "hand.png ui": {
+  "colors": 280,
+  "groups": 3,
+  "bases": [
+   "#FFFFFF",
+   "#2F2D33",
+   "#CFCFD4"
+  ]
+ },
+ "hand.png illustration": {
+  "colors": 280,
+  "groups": 2,
+  "bases": [
+   "#FFFFFF",
+   "#2F2D33"
+  ]
+ },
+ "hand_glow.png ui": {
+  "colors": 72,
+  "groups": 2,
+  "bases": [
+   "#FBFBFB",
+   "#A9A9A9"
+  ]
+ },
+ "hand_glow.png illustration": {
+  "colors": 72,
+  "groups": 2,
+  "bases": [
+   "#F4F4F4",
+   "#A9A9A9"
+  ]
+ },
+ "lock.png ui": {
+  "colors": 3722,
+  "groups": 2,
+  "bases": [
+   "#54575C",
+   "#000000"
+  ]
+ },
+ "lock.png illustration": {
+  "colors": 3722,
+  "groups": 2,
+  "bases": [
+   "#54575C",
+   "#000000"
+  ]
+ },
+ "star.png ui": {
+  "colors": 596,
+  "groups": 3,
+  "bases": [
+   "#FFE924",
+   "#D9641A",
+   "#FFFEF0"
+  ]
+ },
+ "star.png illustration": {
+  "colors": 596,
+  "groups": 3,
+  "bases": [
+   "#FFE728",
+   "#D9641A",
+   "#FFFEF0"
+  ]
+ }
+}

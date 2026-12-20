@@ -4,6 +4,9 @@ const T = window.__TAURI__;
 const IS_TAURI = !!(T && T.core);
 const EXTS = ['png', 'jpg', 'jpeg', 'bmp', 'tga', 'gif'];
 const $ = (id) => document.getElementById(id);
+// Max OKLab distance to carry an edit over to a new group: after a regroup (REMAP_DIST)
+// and when applying a saved palette (PRESET_DIST, looser because the images differ).
+const REMAP_DIST = 0.06, PRESET_DIST = 0.08;
 
 const S = {
   images: [],          // {name, path, w, h, src, idx, thumb}
@@ -77,8 +80,7 @@ function rebuild(keepEdits) {
   S.grp = E.groupColors(pal, S.mode, S.grouping);
   S.targets = S.grp.groups.map(() => null);
   for (const [base, tgt] of old) {
-    let best = -1, bd = 0.06;
-    S.grp.groups.forEach((g, i) => { const d = E.labDist(g.base, base); if (d < bd && !S.targets[i]) { bd = d; best = i; } });
+    const best = E.nearestGroup(S.grp.groups, base, REMAP_DIST, (i) => !!S.targets[i]);
     if (best >= 0) S.targets[best] = tgt;
   }
   S.sel.clear();
@@ -504,8 +506,7 @@ function applyPreset(text) {
   rebuild(true);
   let hits = 0;
   for (const m of data.mappings) {
-    const from = E.rgbToOklab(...E.hexToRgb(m.from)); let best = -1, bd = 0.08;
-    S.grp.groups.forEach((g, i) => { const d = E.labDist(g.base, from); if (d < bd) { bd = d; best = i; } });
+    const best = E.nearestGroup(S.grp.groups, E.rgbToOklab(...E.hexToRgb(m.from)), PRESET_DIST);
     if (best >= 0) { S.targets[best] = E.rgbToOklab(...E.hexToRgb(m.to)); hits++; }
   }
   S.lut = E.buildLUT(S.pal, S.grp, S.targets, { hueKeep: S.hueKeep }); S.images.forEach((im) => (im.dirty = true));

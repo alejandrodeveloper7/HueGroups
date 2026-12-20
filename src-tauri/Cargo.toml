@@ -1,7 +1,10 @@
 [package]
 name = "huegroups"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
+description = "HueGroups - recolor 2D assets by color groups"
+authors = ["alejandrodeveloper7"]
+repository = "https://github.com/alejandrodeveloper7/HueGroups"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
