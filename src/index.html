@@ -55,6 +55,7 @@
     </div>
     <div class="drop-overlay" id="dropOverlay"><div>Drop to add images</div></div>
     <div class="badge" id="origBadge">Original</div>
+    <div class="busy-badge"><span class="spin"></span>Analyzing…</div>
   </section>
 
   <aside class="panel right">
@@ -65,6 +66,7 @@
         <div class="seg wide" id="modeSeg">
           <button data-mode="ui" title="Flat UI: few colors, anti-aliased edges, soft button gradients">UI / Flat</button>
           <button data-mode="illustration" class="on" title="Shaded art: hue-shifted shadows and highlights">Illustration</button>
+          <button data-mode="texture" title="Realistic or noisy textures (denim, skin, blood…): groups by material area, not by single colors">Texture</button>
         </div>
       </div>
       <div class="row">
@@ -83,6 +85,11 @@
           <span class="sl-lab">Keep</span>
         </div>
       </div>
+      <div class="row actions">
+        <button id="btnPick" disabled title="Click the image to find its group (I)"><i class="ic ic-pick"></i>Pick</button>
+        <button id="btnNewGroup" disabled hidden title="Click a material the groups missed to make it its own group (N)"><i class="ic ic-plus"></i>New group</button>
+      </div>
+      <div class="tool-hint" id="toolHint"></div>
       <div class="row actions">
         <button id="btnMerge" disabled title="Merge the checked groups into one">Merge selected</button>
         <button id="btnResetAll" disabled title="Undo all color changes">Reset colors</button>
