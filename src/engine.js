@@ -365,3 +365,15 @@ export function mergeGroups(pal, grouping, ids) {
 }
 
 export const labDist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+// Index of the group whose base is closest to `lab` and nearer than `maxDist`, or -1.
+// `skip(i)` (optional) excludes groups, e.g. ones that already received an edit.
+export function nearestGroup(groups, lab, maxDist, skip) {
+  let best = -1, bd = maxDist;
+  for (let i = 0; i < groups.length; i++) {
+    if (skip && skip(i)) continue;
+    const d = labDist(groups[i].base, lab);
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}

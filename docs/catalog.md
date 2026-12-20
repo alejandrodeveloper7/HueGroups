@@ -11,7 +11,8 @@ the same commit.
 | tauri-plugin-dialog | 2 | Rust + `T.dialog` in JS | Native open / save / folder dialogs |
 | image | 0.25 (png, jpeg, bmp, tga, gif) | Rust | Decode input, encode PNG |
 | serde, serde_json | 1 | Rust | Command args |
-| JS | – | – | **None.** Plain ES modules, no bundler (D-013) |
+| JS | – | – | **None.** Plain ES modules, no bundler (D-013). `package.json` only holds the test script |
+| rcedit | v2.0.0 | CI only | Sets FileDescription etc. on the exe (D-015) |
 
 Supported input formats: `png jpg jpeg bmp tga gif` (`EXTS` in app.js must match the `image` features).
 
@@ -32,6 +33,7 @@ Supported input formats: `png jpg jpeg bmp tga gif` (`EXTS` in app.js must match
 | `rgbToOklab(r,g,b)` / `oklabToRgb(L,a,b)` | Color conversion (gamut-mapped back to sRGB 0–255) |
 | `hexToRgb`, `rgbToHex`, `labToHex` | Hex helpers |
 | `labDist(a,b)` | Euclidean OKLab distance |
+| `nearestGroup(groups, lab, maxDist, skip?)` | Closest group base within `maxDist`, or -1. Use it for any "which group is this color" lookup |
 | `MODES` | Per-mode params: `lightW, radius, keepMax, keepMin, floorFrac, minGroupFrac` |
 | `class Palette` | `addImage(rgba) → idx Uint32Array` (0xffffffff = transparent), `finalize()` → `lab`, `count` |
 | `groupColors(pal, mode, grouping0to100)` | → `{groups, assign{g1,g2,w1}, mode, bases}` (D-005, D-006) |
@@ -48,6 +50,7 @@ Supported input formats: `png jpg jpeg bmp tga gif` (`EXTS` in app.js must match
 |---|---|
 | `$` | `getElementById` |
 | `IS_TAURI` | Running in Tauri vs plain browser (headless tests) |
+| `REMAP_DIST` (0.06) / `PRESET_DIST` (0.08) | Max distance to carry edits to new groups after a regroup / from a preset |
 | `loadFromPath` / `loadFromFile` / `addImages` | Image loading, both runtimes |
 | `rebuild(keepEdits)` | Rebuild palette + grouping + LUT; remaps edits to nearest new group |
 | `prepGroupColorLists`, `updateLUTForGroup`, `subPalette`, `subGrouping` | Fast live LUT update for one group |
@@ -70,7 +73,19 @@ Supported input formats: `png jpg jpeg bmp tga gif` (`EXTS` in app.js must match
 - Icons: CSS classes `ic ic-*` in styles.css.
 - Keyboard: Ctrl+O add, Ctrl+E export, Ctrl+Z / Ctrl+Y undo/redo, Space compare.
 
-## Known duplication to clean up
-- "Find nearest group to a base color" is written twice: in `rebuild` (threshold 0.06, one target per
-  group) and in `applyPreset` (threshold 0.08). Extract `nearestGroup(groups, lab, maxDist)` into the
-  engine next time either is touched.
+## Tests (`tests/`)
+| Name | Purpose |
+|---|---|
+| `engine.test.mjs` | All engine tests (`npm test`) |
+| `helpers/png.mjs` `decodePng(path)` | Zero-dep PNG → `{w, h, data RGBA}` (8-bit, non-interlaced, types 0/2/3/4/6) |
+| `fixtures/*.png` | 11 real assets: bars (gradients), button, hands (white + glow), star, bolt, bomb, emerald, lock |
+| `golden.json` | Grouping snapshot per fixture × mode |
+
+## Build, CI, packaging
+| File | Purpose |
+|---|---|
+| `.github/workflows/build-release.yml` | Tests, Windows MSVC build, rcedit, metadata check, zip, artifact; Release on tag |
+| `src-tauri/windows-app-manifest.xml` | Windows app manifest (keep Common-Controls v6: dialogs need it) |
+| `src-tauri/build.rs` | Passes the manifest to tauri-build |
+| `packaging/README.txt` | README inside the zip; `{{VERSION}}` is replaced by CI |
+| `scripts/cross-windows-gnu.toml` | Legacy Linux cross-compile config (D-012) |

@@ -44,9 +44,28 @@ adds hundreds of MB and works poorly on UV atlases.
 **D-011 · 2026-12-18 · Portable data dir next to the exe**
 WebView2 user data goes to `HueGroups_data/` beside the exe if writable, else default AppData.
 
-**D-012 · 2026-12-18 · Cross-compile on Linux to x86_64-pc-windows-gnu**
+**D-012 · 2026-12-18 · Cross-compile on Linux to x86_64-pc-windows-gnu** _(superseded by D-014)_
 mingw linker + `build-std` (see `.cargo/config.toml`). Consequence: `WebView2Loader.dll` must ship
-next to the exe. Will move to GitHub Actions on a Windows runner once the repo exists (project rule).
+next to the exe. Config kept in `scripts/cross-windows-gnu.toml` for emergency local builds
+(`cargo +nightly build --release --target x86_64-pc-windows-gnu --config ../scripts/cross-windows-gnu.toml`).
 
 **D-013 · 2026-12-18 · UI in English, dark theme, zero JS dependencies**
 Project rules for utility apps that others may use. Plain ES modules, no bundler.
+
+**D-014 · 2026-12-20 · Release builds on GitHub Actions, windows-latest, MSVC target**
+Project rule (automatic releases). MSVC links `WebView2LoaderStatic.lib` (webview2-com-sys), so the
+portable zip is just `HueGroups.exe` + README. Plain `cargo build --release`: no tauri-cli needed because
+`frontendDist` is static and `custom-protocol` is enabled in Cargo.toml.
+
+**D-015 · 2026-12-20 · Exe metadata from tauri.conf + rcedit for FileDescription**
+tauri-build writes version info from `tauri.conf.json` (productName, version, bundle.publisher,
+bundle.copyright) but always sets FileDescription = productName, with no override. Changing productName
+would rename the product, so CI runs `rcedit` after the build to set FileDescription, OriginalFilename
+and InternalName, then checks every field with PowerShell. Full manifest in
+`src-tauri/windows-app-manifest.xml`, passed via `WindowsAttributes::app_manifest` in build.rs.
+
+**D-016 · 2026-12-20 · Engine tests with node:test, real assets and a golden snapshot**
+Zero dependencies (Node's built-in runner + a ~50-line PNG decoder in `tests/helpers/png.mjs`).
+The golden file pins colors / group count / bases per fixture and mode, so any grouping change shows
+up as a diff that must be accepted on purpose. Behaviour tests cover color math, identity LUT,
+recolor, shading order, grays, merge, masks and batches.
