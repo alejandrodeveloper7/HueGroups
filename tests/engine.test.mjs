@@ -55,7 +55,7 @@ test('each image adds the same total weight to a batch', () => {
 const GOLDEN = here('./golden.json');
 test('grouping on the fixture assets matches the golden snapshot', () => {
   const now = {};
-  for (const f of readdirSync(FIX).filter((n) => n.endsWith('.png')).sort()) {
+  for (const f of readdirSync(FIX).filter((n) => n.endsWith('.png') && !n.startsWith('texture_')).sort()) {
     const im = load(f);
     for (const mode of ['ui', 'illustration']) {
       const { pal } = paletteOf(im);

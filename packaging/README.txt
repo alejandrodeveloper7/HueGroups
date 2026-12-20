@@ -14,7 +14,12 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 How to use
 - Drop images (PNG, JPG, BMP, TGA, GIF) or click "Add images". Several images = one batch:
   they share the same color groups, so one change recolors all of them.
-- Mode: "UI / Flat" for flat UI art, "Illustration" for shaded art.
+- Mode: "UI / Flat" for flat UI art, "Illustration" for shaded art, "Texture" for realistic or
+  noisy textures (denim, skin, blood...): it groups by material area instead of single colors.
+  Textures are analysed in the background; the preview is ~1024 px and the full resolution
+  appears a moment after you stop editing.
+- Pick (I): click the image to find a color's group. New group (N, texture mode): click a material
+  the automatic groups missed and it becomes its own group.
 - Grouping slider: Split <-> Merge to get fewer or more groups.
 - Hue shifts slider: how much of the original hue variation is kept in the new color
   (e.g. orange shadows on a yellow star). Lower = cleaner single-hue result.

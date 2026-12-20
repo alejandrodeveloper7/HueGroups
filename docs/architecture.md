@@ -1,24 +1,25 @@
 # Architecture
 
 ```
-HueGroups.exe (Rust, Tauri 2)            WebView2 window (src/)
-┌──────────────────────────┐   IPC     ┌──────────────────────────────────────┐
-│ main.rs                  │◄─────────►│ app.js   UI state S, DOM, canvas view │
-│  load_image  (decode)    │  invoke   │   │                                   │
-│  save_png    (encode)    │           │   ▼ calls only                        │
-│  read_text / write_text  │           │ engine.js  pure color engine          │
-│  file_exists             │           │   Palette → groupColors → buildLUT    │
-│  dialog plugin           │           │   → applyLUT                          │
-│  portable data dir       │           └──────────────────────────────────────┘
-└──────────────────────────┘
+HueGroups.exe (Rust, Tauri 2)        WebView2 window (src/)
+┌────────────────────────┐  IPC   ┌───────────────────────────────────────────────────────┐
+│ main.rs                │◄──────►│ app.js  state S, viewer, panels, tools, undo, export   │
+│  load_image / save_png │        │   ├─ io.js            file I/O (Tauri or browser)      │
+│  read/write_text       │        │   ├─ ui/dom.js, ui/picker.js                           │
+│  file_exists, dialogs  │        │   └─ backend() ─┬─ modes/color.js  ──► engine.js       │
+│  portable data dir     │        │                 └─ modes/texture.js ─► workers/        │
+└────────────────────────┘        │                        texture-worker.js ─► texture.js │
+                                  └───────────────────────────────────────────────────────┘
 ```
 
 ## Layers
 | Layer | File | Responsibility | Must not |
 |---|---|---|---|
 | Native shell | `src-tauri/src/main.rs` | Window, file I/O, image decode/encode, dialogs, portable data dir | Contain color logic |
-| Engine | `src/engine.js` | Color math (OKLab), palette, grouping, recolor transform, LUT, masks, merge | Touch DOM, Tauri or global state |
-| App / UI | `src/app.js` | State `S`, rendering, picker, undo/redo, export, presets, input | Re-implement engine math |
+| Engines (pure) | `src/engine.js`, `src/texture.js` | Color math, color grouping + LUT; texture analysis, clustering, region recolor | Touch DOM, Tauri or global state |
+| Mode backends | `src/modes/color.js`, `src/modes/texture.js` | One interface per mode (D-020); texture talks to the worker | Touch DOM |
+| Worker | `src/workers/texture-worker.js` | Holds full-res textures + analysis, runs texture.js | Know about UI |
+| App / UI | `src/app.js`, `src/ui/*`, `src/io.js` | State, rendering, tools, undo, export, presets | Re-implement engine math or branch on mode beyond picking the backend |
 | Markup / style | `src/index.html`, `src/styles.css` | Layout, dark theme via CSS variables | Inline colors outside variables |
 
 ## Data flow
@@ -34,10 +35,19 @@ HueGroups.exe (Rust, Tauri 2)            WebView2 window (src/)
 6. **Export**: `invoke('save_png', rawBody, {headers: {'x-path'}})` – raw binary body, path in a
    URI-encoded header. Skip-existing loop uses `file_exists`.
 
+### Texture mode flow
+1. `TextureBackend.rebuild` sends each new image to the worker once (`add`: analyse, keep full-res copy).
+2. `group`: batch k-means (cached while the image set is the same) → `groupClusters(grouping)` →
+   `buildTextureModel` → groups + per-image work-res assignment back to the main thread.
+3. Edits → `recolor` at work res (coalesced) → preview; after 700 ms idle the shown image is rendered
+   at full res. Export renders every image at full res in the worker.
+4. Merge / New group edit the cluster→group table (`mergeTable`, `addClusterAt`) and re-assign.
+5. Undo stores the worker snapshot (centers, counts, table) and restores it with `restore`.
+
 ## State (`S` in app.js)
-`images[] {name, path, w, h, src, idx, thumb}`, `cur`, `mode`, `grouping`, `hueKeep`, `pal`, `grp`,
-`targets[]`, `lut`, `sel`, `hover`, `showOriginal`, `bg`, `view{zoom,x,y,fit}`, `undo[]/redo[]`
-(snapshots of targets + grouping, max 100), `exportFolder`.
+`images[] {uid, name, path, w, h, src, …backend caches}`, `cur`, `mode` (ui | illustration | texture),
+`grouping`, `hueKeep`, `groups[]`, `targets[]`, `sel`, `hover`, `tool`, `busy`, `showOriginal`, `bg`,
+`view{zoom,x,y,fit}`, `undo[]/redo[]` (snapshots incl. the backend's snapshot, max 100), `exportFolder`.
 Changing mode/grouping or the image set calls `rebuild(keepEdits)`; edits map to new groups by
 nearest base color.
 
@@ -50,8 +60,8 @@ nearest base color.
 - Legacy local cross-compile (gnu, needs WebView2Loader.dll): see D-012.
 
 ## Where new things go
-- New color / segmentation algorithms (e.g. Texture mode): new pure module `src/engine/*.js` or
-  inside `engine.js` if small; same buffer-in / data-out contract; reuse `rgbToOklab`, `Palette`,
-  `buildLUT` instead of new copies. Heavy per-pixel work on 4K textures may move to Rust commands.
+- A new grouping approach = a new pure engine module + a new backend in `src/modes/` with the shared
+  interface. Reuse `rgbToOklab`, `makeTransform`, `nearestGroup`, the strip format; never copy them.
+- Heavy per-pixel work goes to a worker; Rust only if a worker is still too slow.
 - New native capability: one small generic Tauri command in `main.rs`, registered in
   `generate_handler!`, listed in the catalog.
