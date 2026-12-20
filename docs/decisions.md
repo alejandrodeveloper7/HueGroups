@@ -69,3 +69,8 @@ Zero dependencies (Node's built-in runner + a ~50-line PNG decoder in `tests/hel
 The golden file pins colors / group count / bases per fixture and mode, so any grouping change shows
 up as a diff that must be accepted on purpose. Behaviour tests cover color math, identity LUT,
 recolor, shading order, grays, merge, masks and batches.
+
+**D-017 · 2026-12-20 · Release on version bump, not on a hand-pushed tag**
+Claude sessions cannot push tags (proxy refuses tag pushes and the refs API). The workflow now
+creates tag `v<version>` and the Release itself on a push to `main` when that tag does not exist yet.
+Hand-pushed tags still work.

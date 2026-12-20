@@ -20,8 +20,9 @@ Portable Windows 11 desktop app (Tauri 2 + vanilla JS) that groups the colors of
 ## Checks and releases
 - Run `npm test` (Node 22, no install) before every commit. CI runs it too.
 - Grouping changes that are intended: review the golden diff, then `UPDATE_GOLDEN=1 npm test` and commit `tests/golden.json`.
-- Release: bump the version (see below), merge to `main`, push tag `vX.Y.Z`. GitHub Actions builds on Windows
-  and publishes `HueGroups-X.Y.Z-portable-win64.zip`. Never hand-build release zips.
+- Release: bump the version (see below) and merge to `main`. GitHub Actions builds on Windows, creates tag
+  `vX.Y.Z` and publishes `HueGroups-X.Y.Z-portable-win64.zip`. Never hand-build release zips.
+  (Pushing tags from Claude sessions is blocked by the proxy, so releases must not depend on it.)
 
 ## Code rules
 - `src/engine.js` is pure: no DOM, no Tauri, no globals. Only RGBA buffers in, data out.
