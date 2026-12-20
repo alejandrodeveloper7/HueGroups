@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HueGroups</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="toolbar">
+  <div class="brand"><span class="logo"></span>HueGroups</div>
+  <div class="tb-group">
+    <button id="btnOpen" title="Add images (Ctrl+O)"><i class="ic ic-plus"></i>Add images</button>
+    <button id="btnExport" class="primary" title="Export all (Ctrl+E)" disabled><i class="ic ic-export"></i>Export</button>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-group">
+    <button id="btnUndo" class="icon" title="Undo (Ctrl+Z)" disabled><i class="ic ic-undo"></i></button>
+    <button id="btnRedo" class="icon" title="Redo (Ctrl+Y)" disabled><i class="ic ic-redo"></i></button>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-group">
+    <button id="btnCompare" title="Hold to see the original (or hold Space)" disabled><i class="ic ic-compare"></i>Original</button>
+    <button id="btnFit" class="icon" title="Fit (F)"><i class="ic ic-fit"></i></button>
+    <button id="btn100" class="icon text" title="Actual pixels (1)">1:1</button>
+    <div class="seg" id="bgSeg" title="Preview background">
+      <button data-bg="checker" class="on" title="Checker"><i class="sw-mini checker"></i></button>
+      <button data-bg="dark" title="Dark"><i class="sw-mini dark"></i></button>
+      <button data-bg="light" title="Light"><i class="sw-mini light"></i></button>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <div class="tb-group">
+    <button id="btnLoadPreset" title="Load a saved palette mapping"><i class="ic ic-open"></i>Load palette</button>
+    <button id="btnSavePreset" title="Save the current color changes" disabled><i class="ic ic-save"></i>Save palette</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="panel left">
+    <div class="panel-head"><span>Images</span><span class="count" id="imgCount">0</span></div>
+    <div class="img-list" id="imgList"></div>
+    <div class="panel-foot hint">Every image in the list shares the same color groups, so one change applies to the whole batch.</div>
+  </aside>
+
+  <section class="viewer" id="viewer">
+    <canvas id="view"></canvas>
+    <div class="empty" id="empty">
+      <div class="drop-card">
+        <div class="drop-icon"></div>
+        <h2>Drop images here</h2>
+        <p>or <a href="#" id="emptyBrowse">browse your files</a></p>
+        <p class="small">PNG, JPG, BMP, TGA, GIF · drop several to edit them as a batch</p>
+      </div>
+    </div>
+    <div class="drop-overlay" id="dropOverlay"><div>Drop to add images</div></div>
+    <div class="badge" id="origBadge">Original</div>
+  </section>
+
+  <aside class="panel right">
+    <div class="panel-head"><span>Color groups</span><span class="count" id="grpCount">0</span></div>
+    <div class="controls">
+      <div class="row">
+        <label>Mode</label>
+        <div class="seg wide" id="modeSeg">
+          <button data-mode="ui" title="Flat UI: few colors, anti-aliased edges, soft button gradients">UI / Flat</button>
+          <button data-mode="illustration" class="on" title="Shaded art: hue-shifted shadows and highlights">Illustration</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>Grouping</label>
+        <div class="slider-wrap">
+          <span class="sl-lab">Split</span>
+          <input type="range" id="grouping" min="0" max="100" value="50">
+          <span class="sl-lab">Merge</span>
+        </div>
+      </div>
+      <div class="row">
+        <label title="How much of the original hue variation (e.g. warm shadows on yellow) is kept in the new color">Hue shifts</label>
+        <div class="slider-wrap">
+          <span class="sl-lab">Flatten</span>
+          <input type="range" id="hueKeep" min="0" max="100" value="50">
+          <span class="sl-lab">Keep</span>
+        </div>
+      </div>
+      <div class="row actions">
+        <button id="btnMerge" disabled title="Merge the checked groups into one">Merge selected</button>
+        <button id="btnResetAll" disabled title="Undo all color changes">Reset colors</button>
+      </div>
+    </div>
+    <div class="group-list" id="groupList"></div>
+  </aside>
+</main>
+
+<footer class="status" id="status"><span id="stLeft">No images loaded</span><span id="stRight"></span></footer>
+
+<!-- color picker -->
+<div class="picker" id="picker" hidden>
+  <div class="pk-head"><span id="pkTitle">Group color</span><button class="icon x" id="pkClose" title="Close">×</button></div>
+  <canvas id="pkSV" width="232" height="160"></canvas>
+  <canvas id="pkHue" width="232" height="14"></canvas>
+  <div class="pk-row">
+    <div class="pk-compare"><span id="pkOld" title="Original"></span><span id="pkNew" title="New"></span></div>
+    <input id="pkHex" spellcheck="false" maxlength="7">
+    <button id="pkReset" title="Back to the original color">Reset</button>
+  </div>
+  <div class="pk-hint">Shading, highlights and gradients follow the new color.</div>
+</div>
+
+<!-- export dialog -->
+<div class="modal-back" id="exportModal" hidden>
+  <div class="modal">
+    <h3>Export images</h3>
+    <div class="field">
+      <label>Output folder</label>
+      <div class="inline"><input id="exFolder" readonly placeholder="Same folder as each source image"><button id="exPick">Choose…</button></div>
+    </div>
+    <div class="field">
+      <label>File name suffix</label>
+      <input id="exSuffix" value="_recolor" spellcheck="false">
+      <div class="small" id="exExample"></div>
+    </div>
+    <div class="field check"><label><input type="checkbox" id="exSkip" checked> Don't overwrite existing files (adds a number)</label></div>
+    <div class="modal-foot"><button id="exCancel">Cancel</button><button class="primary" id="exGo">Export</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="fileInput" multiple accept="image/*" hidden>
+<input type="file" id="presetInput" accept=".json,application/json" hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>
