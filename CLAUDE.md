@@ -40,3 +40,9 @@ Texture mode does the same for realistic textures by grouping material regions.
 - UI text in English. Dark theme only; colors come from the CSS variables in `src/styles.css`.
 - Bump the version in `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` and the `assemblyIdentity` in
   `src-tauri/windows-app-manifest.xml` together (CI fails if the first two differ).
+
+## Public repo
+- The repo is public. `README.md` is for users: what the app does and its features. Build, release and
+  harness details stay in this file and `docs/`.
+- Write docs, comments and commit messages neutrally: no personal data, no quotes of conversations,
+  no notes about who said or tested what.
