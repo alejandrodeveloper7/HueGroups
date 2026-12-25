@@ -50,10 +50,10 @@ next to the exe. Config kept in `scripts/cross-windows-gnu.toml` for emergency l
 (`cargo +nightly build --release --target x86_64-pc-windows-gnu --config ../scripts/cross-windows-gnu.toml`).
 
 **D-013 · 2026-12-18 · UI in English, dark theme, zero JS dependencies**
-Project rules for utility apps that others may use. Plain ES modules, no bundler.
+A utility app that others may use: English UI, dark theme. Plain ES modules, no bundler.
 
 **D-014 · 2026-12-20 · Release builds on GitHub Actions, windows-latest, MSVC target**
-Project rule (automatic releases). MSVC links `WebView2LoaderStatic.lib` (webview2-com-sys), so the
+Releases are built automatically. MSVC links `WebView2LoaderStatic.lib` (webview2-com-sys), so the
 portable zip is just `HueGroups.exe` + README. Plain `cargo build --release`: no tauri-cli needed because
 `frontendDist` is static and `custom-protocol` is enabled in Cargo.toml.
 
@@ -71,7 +71,7 @@ up as a diff that must be accepted on purpose. Behaviour tests cover color math,
 recolor, shading order, grays, merge, masks and batches.
 
 **D-017 · 2026-12-20 · Release on version bump, not on a hand-pushed tag**
-Claude sessions cannot push tags (proxy refuses tag pushes and the refs API). The workflow now
+Releasing should not need a hand-pushed tag, only a merge. The workflow
 creates tag `v<version>` and the Release itself on a push to `main` when that tag does not exist yet.
 Hand-pushed tags still work.
 

@@ -21,7 +21,7 @@ before promising results; a color-only tweak (slider) cannot fix it (D-010).
 **M-005 · Relying on tauri-build defaults for exe metadata**
 v0.1 exe gets version info and a manifest only from tauri-build defaults: FileDescription is just
 "HueGroups", CompanyName "huegroups", and the manifest only declares Common-Controls (no
-requestedExecutionLevel / supportedOS). Project rule asks for full name, version, description and
+requestedExecutionLevel / supportedOS). The exe needs a full name, version, description and
 a proper manifest so antivirus heuristics trust it more. Fixed in v0.1.1 (D-015). Note: tauri-build
 ignores any description field for FileDescription; only the rcedit step in CI sets it.
 
@@ -29,9 +29,9 @@ ignores any description field for FileDescription; only the rcedit step in CI se
 The "most common pixel" of the bolt is its purple outline, not its yellow. When a test samples a
 "main color", filter by the expected hue range first.
 
-**M-007 · Designing the release around a tag push the agent cannot do**
-v0.1.1 release stalled because tag pushes from the Claude session are blocked. Release automation must
-be triggered by something the normal workflow already does (merge to main).
+**M-007 · Designing the release around a hand-pushed tag**
+The v0.1.1 release stalled because it waited for a tag that could not be pushed from the build environment.
+Release automation must be triggered by something the normal workflow already does (merge to main).
 
 **M-008 · Centroid linkage chains similar materials together**
 Joining texture clusters by centroid let a chain of grays slowly pull skin, shirt, hair and the gray

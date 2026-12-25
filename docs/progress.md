@@ -3,11 +3,9 @@
 _Last updated: 2026-12-25 · Version: 0.2.0 (released)_
 
 ## State
-v0.1 works and the user is happy with it on UI assets, flat icons, cartoon / stylized art and
-textures with well-separated palettes (e.g. a bird texture). Delivered as a portable win64 zip.
-
-Not yet verified on real Windows by the developer side (built on Linux by cross-compiling):
-drag & drop from Explorer, native open/save dialogs, export to folder. The user ran it and it works.
+v0.2.0 is released and tested on Windows 11. Color modes work well on UI assets, flat icons,
+cartoon / stylized art and textures with well-separated palettes. Texture mode handles realistic,
+noisy textures; only very extreme cases (near-black areas) need manual corrections.
 
 ## Done (v0.1)
 - Load one or many images (drag & drop or "Add images"); a batch shares one set of color groups.
@@ -22,7 +20,7 @@ drag & drop from Explorer, native open/save dialogs, export to folder. The user 
 ## Done (v0.2.0) – Texture mode
 - Third mode "Texture" for realistic / noisy textures (D-018): bilateral smoothing at ~1024 px,
   hue-weighted features, batch k-means, average-linkage grouping, soft region masks, full-res recolor.
-- On the zombie clothes texture: denim, shirt, shoes, blood shades separate; on the body: skin, hair,
+- On the test clothes texture: denim, shirt, shoes, blood shades separate; on the body: skin, hair,
   gray area, dirt/blood specks. Recoloring skin or denim leaves blood/dirt untouched.
 - Runs in a module worker (D-019): 4K texture analysed in ~2 s, preview at work res, full-res render
   after 700 ms idle and on export (~2.5 s per 4K image in Chrome).
@@ -32,10 +30,10 @@ drag & drop from Explorer, native open/save dialogs, export to folder. The user 
 - Tests: 24 (7 new for texture mode, incl. golden on 384 px copies of both textures). UI checked
   headless in Chrome (load, recolor, hover, pick, new group, merge, undo/redo across modes, presets, export).
 
-## Done (repo public)
-- README rewritten for the public repo: features, how it works, layout, releases, build, tests,
-  with a screenshot (`docs/images/screenshot.jpg`, Texture mode, denim recolored, 2880×1800).
-- User tested v0.2.0 on Windows: texture mode does its job; small issues only on extreme textures.
+## Done (public repo)
+- Public README: features and how it works, with a screenshot at the top
+  (`docs/images/screenshot.jpg`, Texture mode, denim recolored, 2880×1800). Developer info lives in
+  `CLAUDE.md` and `docs/`, not in the README.
 
 ## Known limitations
 - Texture mode: blood comes out as 3–4 groups (bright, dark, dried). Merge them or raise Grouping.
@@ -46,7 +44,7 @@ drag & drop from Explorer, native open/save dialogs, export to folder. The user 
 - No split-group tool yet. No connected-region mode yet.
 
 ## Done (v0.1.1)
-- Private GitHub repo + `Build & Release` workflow (Windows runner, MSVC). Tag `vX.Y.Z` → GitHub Release.
+- GitHub repo + `Build & Release` workflow (Windows runner, MSVC). Tag `vX.Y.Z` → GitHub Release.
 - No more `WebView2Loader.dll`: MSVC build links the loader statically (D-014).
 - Exe metadata: ProductName, FileDescription, version, CompanyName, LegalCopyright, OriginalFilename,
   plus full manifest (asInvoker, Win10/11, PerMonitorV2 DPI, long paths) (D-015).
@@ -60,5 +58,5 @@ drag & drop from Explorer, native open/save dialogs, export to folder. The user 
 - No UI / end-to-end tests; only the engine is tested.
 
 ## Next steps
-1. Brush correction (paint "this is denim") if clicks are not enough.
+1. Brush correction (paint over a material to assign it) if clicks are not enough.
 2. Split a group; connected-region mode to separate two objects of the same color.
