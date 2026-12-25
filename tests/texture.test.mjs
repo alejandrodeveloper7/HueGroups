@@ -103,7 +103,7 @@ test('Split gives at least as many groups as Merge', () => {
   assert.ok(count(0) >= count(50) && count(50) >= count(100));
 });
 
-// Golden snapshot on downscaled copies of the two realistic textures (zombie clothes + body).
+// Golden snapshot on downscaled copies of the two realistic textures (clothes + body).
 const GOLDEN = here('./golden-texture.json');
 test('texture grouping matches the golden snapshot', () => {
   const now = {};

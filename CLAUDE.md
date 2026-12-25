@@ -23,7 +23,7 @@ Texture mode does the same for realistic textures by grouping material regions.
 - Grouping changes that are intended: review the golden diff, then `UPDATE_GOLDEN=1 npm test` and commit `tests/golden.json`.
 - Release: bump the version (see below) and merge to `main`. GitHub Actions builds on Windows, creates tag
   `vX.Y.Z` and publishes `HueGroups-X.Y.Z-portable-win64.zip`. Never hand-build release zips.
-  (Pushing tags from Claude sessions is blocked by the proxy, so releases must not depend on it.)
+  Releases never depend on pushing a tag by hand.
 
 ## Code rules
 - `src/engine.js` (color math, color-mode grouping, LUT recolor) and `src/texture.js` (texture-mode
@@ -40,3 +40,9 @@ Texture mode does the same for realistic textures by grouping material regions.
 - UI text in English. Dark theme only; colors come from the CSS variables in `src/styles.css`.
 - Bump the version in `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` and the `assemblyIdentity` in
   `src-tauri/windows-app-manifest.xml` together (CI fails if the first two differ).
+
+## Public repo
+- The repo is public. `README.md` is for users: what the app does and its features. Build, release and
+  harness details stay in this file and `docs/`.
+- Write docs, comments and commit messages neutrally: no personal data, no quotes of conversations,
+  no notes about who said or tested what.
