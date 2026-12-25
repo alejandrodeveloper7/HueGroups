@@ -44,7 +44,7 @@ Texture mode does the same for realistic textures by grouping material regions.
 ## Public repo
 - The repo is public. `README.md` is for users: what the app does, its features, how to build and test.
   Release and harness details stay in this file and `docs/`.
-- Public images (README, portfolio) use only the original demo icons in `docs/images/demo/`, never the
-  test fixtures, which are not covered by the MIT license.
+- Never commit paid or third-party assets: the repo is public. Texture tests use the procedural
+  textures in `tests/helpers/synth-texture.mjs`. README images use the bomb icon (`tests/fixtures/bomb.png`).
 - Write docs, comments and commit messages neutrally: no personal data, no quotes of conversations,
   no notes about who said or tested what.
