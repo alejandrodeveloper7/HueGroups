@@ -31,9 +31,10 @@ noisy textures; only very extreme cases (near-black areas) need manual correctio
   headless in Chrome (load, recolor, hover, pick, new group, merge, undo/redo across modes, presets, export).
 
 ## Done (public repo)
-- Public README: features and how it works, with a screenshot at the top
-  (`docs/images/screenshot.jpg`, Texture mode, denim recolored, 2880×1800). Developer info lives in
-  `CLAUDE.md` and `docs/`, not in the README.
+- Public README: app screenshot and before/after strip with original demo icons (Illustration mode),
+  5 highlights, All features, how it works, build and tests. Harness and release details stay in
+  `CLAUDE.md` and `docs/`.
+- MIT license (code + demo images). Test fixtures are excluded and must not be used in public images.
 
 ## Known limitations
 - Texture mode: blood comes out as 3–4 groups (bright, dark, dried). Merge them or raise Grouping.

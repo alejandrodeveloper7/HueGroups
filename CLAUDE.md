@@ -42,7 +42,9 @@ Texture mode does the same for realistic textures by grouping material regions.
   `src-tauri/windows-app-manifest.xml` together (CI fails if the first two differ).
 
 ## Public repo
-- The repo is public. `README.md` is for users: what the app does and its features. Build, release and
-  harness details stay in this file and `docs/`.
+- The repo is public. `README.md` is for users: what the app does, its features, how to build and test.
+  Release and harness details stay in this file and `docs/`.
+- Public images (README, portfolio) use only the original demo icons in `docs/images/demo/`, never the
+  test fixtures, which are not covered by the MIT license.
 - Write docs, comments and commit messages neutrally: no personal data, no quotes of conversations,
   no notes about who said or tested what.
