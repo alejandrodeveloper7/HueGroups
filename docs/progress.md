@@ -20,7 +20,7 @@ noisy textures; only very extreme cases (near-black areas) need manual correctio
 ## Done (v0.2.0) – Texture mode
 - Third mode "Texture" for realistic / noisy textures (D-018): bilateral smoothing at ~1024 px,
   hue-weighted features, batch k-means, average-linkage grouping, soft region masks, full-res recolor.
-- On the test clothes texture: denim, shirt, shoes, blood shades separate; on the body: skin, hair,
+- On realistic clothes / body textures: denim, shirt, shoes, blood shades separate; on the body: skin, hair,
   gray area, dirt/blood specks. Recoloring skin or denim leaves blood/dirt untouched.
 - Runs in a module worker (D-019): 4K texture analysed in ~2 s, preview at work res, full-res render
   after 700 ms idle and on export (~2.5 s per 4K image in Chrome).
@@ -31,9 +31,12 @@ noisy textures; only very extreme cases (near-black areas) need manual correctio
   headless in Chrome (load, recolor, hover, pick, new group, merge, undo/redo across modes, presets, export).
 
 ## Done (public repo)
-- Public README: features and how it works, with a screenshot at the top
-  (`docs/images/screenshot.jpg`, Texture mode, denim recolored, 2880×1800). Developer info lives in
-  `CLAUDE.md` and `docs/`, not in the README.
+- Public README: app screenshot and a before/after strip of the bomb icon (black → red, green, blue),
+  5 highlights, All features, how it works, build and tests. Harness and release details stay in
+  `CLAUDE.md` and `docs/`.
+- MIT license (code only).
+- Removed the realistic test textures (paid assets). Texture tests now use seeded procedural textures
+  (`tests/helpers/synth-texture.mjs`); `golden-texture.json` regenerated. They still exist in git history.
 
 ## Known limitations
 - Texture mode: blood comes out as 3–4 groups (bright, dark, dried). Merge them or raise Grouping.
