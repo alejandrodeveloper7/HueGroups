@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-20 · Version: 0.2.0 (texture mode, in PR)_
+_Last updated: 2026-12-25 · Version: 0.2.0 (released)_
 
 ## State
 v0.1 works and the user is happy with it on UI assets, flat icons, cartoon / stylized art and
@@ -32,11 +32,15 @@ drag & drop from Explorer, native open/save dialogs, export to folder. The user 
 - Tests: 24 (7 new for texture mode, incl. golden on 384 px copies of both textures). UI checked
   headless in Chrome (load, recolor, hover, pick, new group, merge, undo/redo across modes, presets, export).
 
+## Done (repo public)
+- README rewritten for the public repo: features, how it works, layout, releases, build, tests,
+  with a screenshot (`docs/images/screenshot.jpg`, Texture mode, denim recolored, 2880×1800).
+- User tested v0.2.0 on Windows: texture mode does its job; small issues only on extreme textures.
+
 ## Known limitations
 - Texture mode: blood comes out as 3–4 groups (bright, dark, dried). Merge them or raise Grouping.
   Very dark pixels (near black) have unreliable hue and may join the wrong dark group.
 - Texture mode preview is at ~1024 px; the full-res image appears ~0.7 s after the last edit.
-- Not verified yet in the real Tauri window: module worker loading from the custom protocol.
 - Batches of unrelated images can mix shades across images (bolt orange joins bomb fuse brown).
   Workaround: merge groups. Matching-outfit character batches are fine.
 - No split-group tool yet. No connected-region mode yet.
@@ -56,6 +60,5 @@ drag & drop from Explorer, native open/save dialogs, export to folder. The user 
 - No UI / end-to-end tests; only the engine is tested.
 
 ## Next steps
-1. User test of v0.2.0 on real textures in Windows (worker, speed, quality of groups).
-2. Brush correction (paint "this is denim") if clicks are not enough.
-3. Split a group; connected-region mode to separate two objects of the same color.
+1. Brush correction (paint "this is denim") if clicks are not enough.
+2. Split a group; connected-region mode to separate two objects of the same color.
