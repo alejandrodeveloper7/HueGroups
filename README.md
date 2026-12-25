@@ -1,10 +1,10 @@
 # HueGroups
 
-![HueGroups recoloring a bomb icon: its black body turned red, with the shading kept](docs/images/screenshot.jpg)
+![The same bomb icon in its original black and recolored red, green and blue](docs/images/before-after.png)
 
 **Change one color. Every shade follows.** HueGroups is a portable Windows app that recolors 2D assets: UI, sprites, icons, stylized art and semi-realistic textures. It groups similar colors, including their shadows, highlights and gradients, into color groups. Pick a new color for a group and every shade of it changes, in one image or a whole batch.
 
-![The same bomb icon in its original black and recolored red, green and blue](docs/images/before-after.png)
+![HueGroups recoloring a bomb icon: its black body turned red, with the shading kept](docs/images/screenshot.jpg)
 
 **Download:** get the latest `HueGroups-<version>-portable-win64.zip` from [Releases](../../releases), unzip it and run `HueGroups.exe`. There is nothing to install.
 
