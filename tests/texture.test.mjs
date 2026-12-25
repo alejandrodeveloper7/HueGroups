@@ -5,10 +5,11 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as E from '../src/engine.js';
 import * as TX from '../src/texture.js';
-import { decodePng } from './helpers/png.mjs';
+import { synthClothes, synthBody } from './helpers/synth-texture.mjs';
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
-const load = (n) => decodePng(here('./fixtures/' + n));
+const TEX = { clothes: synthClothes, body: synthBody };
+const load = (n) => TEX[n]();
 const model = (imgs, grouping = 50) => {
   const ans = imgs.map((im) => TX.analyzeTexture(im.data, im.w, im.h));
   const cl = TX.clusterTextures(ans), table = TX.groupClusters(cl, grouping);
@@ -76,7 +77,7 @@ test('no targets -> output equals input', () => {
 });
 
 test('mergeTable and addClusterAt keep a consistent model', () => {
-  const im = load('texture_clothes.png'); const { ans, cl, table, M } = model([im]);
+  const im = load('clothes'); const { ans, cl, table, M } = model([im]);
   const n = M.groups.length;
   const merged = TX.buildTextureModel(ans, cl, TX.mergeTable(M.table, [0, 1]));
   assert.equal(merged.groups.length, n - 1);
@@ -97,17 +98,17 @@ test('textureMask is the group membership per work pixel', () => {
 });
 
 test('Split gives at least as many groups as Merge', () => {
-  const ims = [load('texture_clothes.png'), load('texture_body.png')];
+  const ims = [load('clothes'), load('body')];
   const ans = ims.map((im) => TX.analyzeTexture(im.data, im.w, im.h)), cl = TX.clusterTextures(ans);
   const count = (g) => new Set(TX.groupClusters(cl, g)).size;
   assert.ok(count(0) >= count(50) && count(50) >= count(100));
 });
 
-// Golden snapshot on downscaled copies of the two realistic textures (clothes + body).
+// Golden snapshot on the two procedural textures (clothes + body, tests/helpers/synth-texture.mjs).
 const GOLDEN = here('./golden-texture.json');
 test('texture grouping matches the golden snapshot', () => {
   const now = {};
-  for (const set of [['texture_clothes.png'], ['texture_body.png'], ['texture_clothes.png', 'texture_body.png']]) {
+  for (const set of [['clothes'], ['body'], ['clothes', 'body']]) {
     const { M } = model(set.map(load));
     now[set.join('+')] = M.groups.map((g) => `${E.labToHex(g.base)} ${(g.share * 100).toFixed(1)}`);
   }
