@@ -1,10 +1,10 @@
 # HueGroups
 
-![HueGroups recoloring a batch of four game icons: the slime character turned from purple to orange](docs/images/screenshot.jpg)
+![HueGroups recoloring a bomb icon: its black body turned red, with the shading kept](docs/images/screenshot.jpg)
 
 **Change one color. Every shade follows.** HueGroups is a portable Windows app that recolors 2D assets: UI, sprites, icons, stylized art and semi-realistic textures. It groups similar colors, including their shadows, highlights and gradients, into color groups. Pick a new color for a group and every shade of it changes, in one image or a whole batch.
 
-![Four icons before and after: red potion to green, blue shield to red, green gem to blue, purple slime to orange](docs/images/before-after.png)
+![The same bomb icon in its original black and recolored red, green and blue](docs/images/before-after.png)
 
 **Download:** get the latest `HueGroups-<version>-portable-win64.zip` from [Releases](../../releases), unzip it and run `HueGroups.exe`. There is nothing to install.
 
@@ -65,4 +65,4 @@ The tests need [Node.js](https://nodejs.org) 20 or later and install nothing.
 
 ## License
 
-[MIT](LICENSE) for the source code and the demo images in `docs/images/`. The test images in `tests/fixtures/` are not covered: they belong to their authors and are included only to test the app.
+[MIT](LICENSE) for the source code. The images in `docs/images/` and `tests/fixtures/` are not covered: they are included only to show and test the app.

@@ -22,6 +22,6 @@ SOFTWARE.
 
 ---
 
-This license covers the source code and the demo images in docs/images/.
-It does not cover the test images in tests/fixtures/. They belong to their
-authors, are included only to test the app, and may not be reused.
+This license covers the source code. It does not cover the images in
+docs/images/ and tests/fixtures/, which are included only to show and test
+the app and may not be reused.

@@ -44,3 +44,7 @@ batch (18·√n, max 48).
 **M-010 · Synthetic test noise that is too easy**
 Equal noise on R, G and B keeps the hue intact, so color mode already separated the "noisy" test
 materials. Real fabric noise is per channel. Make synthetic tests at least as hard as the real case.
+
+**M-011 · Paid assets committed to a repo that later went public**
+The realistic test textures came from paid asset packs and ended up in the public repo and its history.
+Use procedural or own images for tests and screenshots; ask where an asset comes from before committing it.

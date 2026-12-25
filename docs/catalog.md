@@ -109,7 +109,8 @@ restore, recolor).
 |---|---|
 | `engine.test.mjs` | All engine tests (`npm test`) |
 | `helpers/png.mjs` `decodePng(path)` | Zero-dep PNG → `{w, h, data RGBA}` (8-bit, non-interlaced, types 0/2/3/4/6) |
-| `fixtures/*.png` | 11 real assets: bars (gradients), button, hands (white + glow), star, bolt, bomb, emerald, lock; plus `texture_clothes.png` / `texture_body.png` (384 px copies of the realistic textures) |
+| `fixtures/*.png` | 11 real assets: bars (gradients), button, hands (white + glow), star, bolt, bomb, emerald, lock |
+| `helpers/synth-texture.mjs` | `synthClothes()`, `synthBody()`: seeded procedural textures (noisy denim / shirt / skin / hair + blood splatter) for Texture mode tests and `golden-texture.json` |
 | `texture.test.mjs` | Texture mode tests (synthetic noisy materials + golden on the textures) |
 | `golden-texture.json` | Texture grouping snapshot |
 | `golden.json` | Grouping snapshot per fixture × mode |
@@ -122,6 +123,6 @@ restore, recolor).
 | `src-tauri/build.rs` | Passes the manifest to tauri-build |
 | `packaging/README.txt` | README inside the zip; `{{VERSION}}` is replaced by CI |
 | `README.md` | Public README: screenshot, before/after strip, Highlights (5 points, same as the portfolio), All features, how it works, build, tests, license |
-| `docs/images/` | `screenshot.jpg` (app, 2880×1800), `before-after.png`, `demo/*.png` (original icons drawn for the demo, MIT). Retake when the UI changes |
-| `LICENSE` | MIT for code + demo images; `tests/fixtures/` excluded |
+| `docs/images/` | `screenshot.jpg` (app with the bomb recolored red, 2880×1800) and `before-after.png` (bomb: original, red, green, blue). Retake when the UI changes |
+| `LICENSE` | MIT for the code only; images in `docs/images/` and `tests/fixtures/` excluded |
 | `scripts/cross-windows-gnu.toml` | Legacy Linux cross-compile config (D-012) |
