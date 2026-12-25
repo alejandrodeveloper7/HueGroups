@@ -5,6 +5,7 @@ edition = "2021"
 description = "HueGroups - recolor 2D assets by color groups"
 authors = ["alejandrodeveloper7"]
 repository = "https://github.com/alejandrodeveloper7/HueGroups"
+license = "MIT"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
