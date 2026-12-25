@@ -121,4 +121,5 @@ restore, recolor).
 | `src-tauri/windows-app-manifest.xml` | Windows app manifest (keep Common-Controls v6: dialogs need it) |
 | `src-tauri/build.rs` | Passes the manifest to tauri-build |
 | `packaging/README.txt` | README inside the zip; `{{VERSION}}` is replaced by CI |
+| `README.md` + `docs/images/screenshot.jpg` | Public repo README (features, layout, build) with the app screenshot at the top. Retake the screenshot when the UI changes |
 | `scripts/cross-windows-gnu.toml` | Legacy Linux cross-compile config (D-012) |
