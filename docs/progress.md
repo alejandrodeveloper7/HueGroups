@@ -31,7 +31,7 @@ noisy textures; only very extreme cases (near-black areas) need manual correctio
   headless in Chrome (load, recolor, hover, pick, new group, merge, undo/redo across modes, presets, export).
 
 ## Done (public repo)
-- Public README: app screenshot and a before/after strip of the bomb icon (black → red, green, blue),
+- Public README: demo GIF (the app recolors the bomb live; red, green and blue variants on the side),
   5 highlights, All features, how it works, build and tests. Harness and release details stay in
   `CLAUDE.md` and `docs/`.
 - MIT license (code only).

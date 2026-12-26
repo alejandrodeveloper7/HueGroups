@@ -122,7 +122,7 @@ restore, recolor).
 | `src-tauri/windows-app-manifest.xml` | Windows app manifest (keep Common-Controls v6: dialogs need it) |
 | `src-tauri/build.rs` | Passes the manifest to tauri-build |
 | `packaging/README.txt` | README inside the zip; `{{VERSION}}` is replaced by CI |
-| `README.md` | Public README: before/after strip first, then the app screenshot, Highlights (5 points, same as the portfolio), All features, how it works, build, tests, license |
-| `docs/images/` | `screenshot.jpg` (app with the bomb recolored red, 2880×1800) and `before-after.png` (bomb: original, red, green, blue). Retake when the UI changes |
+| `README.md` | Public README: demo GIF first, Highlights (5 points, same as the portfolio), All features, how it works, build, tests, license |
+| `docs/images/demo.gif` | README demo (1137×547, ~12 s): the app recolors the bomb live with the picker, variants panel on the right. Re-record when the UI changes (Playwright frames + ffmpeg palettegen) |
 | `LICENSE` | MIT for the code only; images in `docs/images/` and `tests/fixtures/` excluded |
 | `scripts/cross-windows-gnu.toml` | Legacy Linux cross-compile config (D-012) |
