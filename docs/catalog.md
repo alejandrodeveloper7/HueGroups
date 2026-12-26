@@ -122,7 +122,8 @@ restore, recolor).
 | `src-tauri/windows-app-manifest.xml` | Windows app manifest (keep Common-Controls v6: dialogs need it) |
 | `src-tauri/build.rs` | Passes the manifest to tauri-build |
 | `packaging/README.txt` | README inside the zip; `{{VERSION}}` is replaced by CI |
-| `README.md` | Public README: demo GIF first, Highlights (5 points, same as the portfolio), All features, how it works, build, tests, license |
+| `README.md` | Public README layout (all apps): horizontal demo GIF, short description, app screenshot, then Highlights (5 points), All features, how it works, build, tests, license |
 | `docs/images/demo.gif` | README and portfolio demo strip (1405×400, ~12 s): bomb, picker, color groups and variants, recolored live. Re-record when the UI changes (Playwright frames + ffmpeg palettegen) |
+| `docs/images/screenshot.jpg` | README app screenshot under the description (2880×1800): bomb recolored red, picker open, groups on the right |
 | `LICENSE` | MIT for the code only; images in `docs/images/` and `tests/fixtures/` excluded |
 | `scripts/cross-windows-gnu.toml` | Legacy Linux cross-compile config (D-012) |
