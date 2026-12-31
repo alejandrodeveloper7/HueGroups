@@ -7,6 +7,6 @@ export function setSeg(id, attr, val) { document.querySelectorAll(`#${id} button
 let toastT = 0;
 // Non-blocking notification. `sticky` keeps it until the next toast (for progress).
 export function toast(msg, err, sticky) {
-  const t = $('toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false;
-  clearTimeout(toastT); if (!sticky) toastT = setTimeout(() => (t.hidden = true), err ? 6000 : 3500);
+  const el = $('toast'); el.textContent = msg; el.className = 'toast' + (err ? ' err' : ''); el.hidden = false;
+  clearTimeout(toastT); if (!sticky) toastT = setTimeout(() => (el.hidden = true), err ? 6000 : 3500);
 }

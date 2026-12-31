@@ -1,13 +1,13 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "HueGroups",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "identifier": "com.huegroups.app",
   "build": { "frontendDist": "../src" },
   "app": {
     "withGlobalTauri": true,
     "windows": [],
-    "security": { "csp": null }
+    "security": { "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com ipc: http://ipc.localhost" }
   },
   "bundle": {
     "active": false,

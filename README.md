@@ -8,6 +8,8 @@
 
 **Download:** get the latest `HueGroups-<version>-portable-win64.zip` from [Releases](../../releases), unzip it and run `HueGroups.exe`. There is nothing to install.
 
+To update, close HueGroups and put the new `HueGroups.exe` in the place of the old one. Your settings are in the `HueGroups_data` folder next to it, so leave that folder where it is.
+
 ## Highlights
 
 - **Recolor whole batches at once.** Every image in the batch shares the same color groups, so one change recolors a full character, icon set or texture set the same way.
@@ -36,9 +38,13 @@
 - **Export:** PNG with a name suffix, to the source folder or one you choose. Existing files are not overwritten: a number is added instead (you can turn that off).
 - **Comfort:** hold `Space` (or **Original**) to compare with the original, undo and redo (also across mode changes), wheel zoom, fit (`F`) and actual pixels (`1`), and a checker, dark or light preview background.
 - **Formats:** PNG, JPG, BMP, TGA and GIF in, PNG out.
-- **Interface:** English, dark theme.
+- **Interface:** English and Spanish, dark theme, and a color for the app of your choice.
+- **New versions:** a notice inside the app when there is one. It can be turned off.
+- **Private:** your images stay on your PC. The only connection asks GitHub, once a day at most, whether there is a new version.
 
 Requirements: Windows 10 or 11 with Microsoft Edge WebView2, which Windows 11 already includes. The .exe is not signed, so SmartScreen may warn the first time. Choose "More info" and then "Run anyway".
+
+Something does not work, or you have an idea? [Open an issue](../../issues/new/choose).
 
 ## How it works
 
@@ -61,8 +67,13 @@ You can also try the interface in a browser: serve `src/` with any static server
 The tests need [Node.js](https://nodejs.org) 20 or later and install nothing.
 
 - `npm test`: the engine and Texture mode tests, on real assets and synthetic noisy textures, with golden snapshots.
+- `node tests/ui/run.mjs`: the interface in headless Chromium. It needs [Playwright](https://playwright.dev) installed globally and `NODE_PATH` set to the output of `npm root -g`.
 - `UPDATE_GOLDEN=1 npm test`: rewrites the golden snapshots after an intended change in grouping.
 
 ## License
 
-[MIT](LICENSE) for the source code. The images in `docs/images/` and `tests/fixtures/` are not covered: they are included only to show and test the app.
+HueGroups is source available under the [MIT License with the Commons Clause](LICENSE). You can use it for free, also at work, read the code and change it. You cannot sell HueGroups, or a product or service whose value comes mostly from it.
+
+What you make with HueGroups is yours: use the images it exports in commercial games with no conditions. The licenses of every library inside the app are in `THIRD-PARTY-NOTICES.txt` in the download.
+
+The images in `docs/images/` and `tests/fixtures/` are not covered: they are included only to show and test the app.

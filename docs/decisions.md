@@ -96,3 +96,16 @@ requests are coalesced (latest wins). Preview at work res, full res after 700 ms
 updateGroup, output, exportPixels, mask, groupAt, merge, newStrip, stats, snapshot, restore,
 release). `app.js` only picks the backend, so undo, presets, export and the picker work in every
 mode without mode-specific code.
+
+**D-021 · 2026-12-31 · Common base as a copied folder**
+Settings, languages, color and the notice of new versions are the same in several apps. `src/common/` is copied unchanged and has
+a version number. A package or a submodule was rejected: the apps have no build step, and one repository should be enough to build.
+The app only tells about new versions: updating by itself would need a signature and replace an exe that is in use.
+
+**D-022 · 2026-12-31 · MIT with the Commons Clause**
+Anyone can use, read and change the app, also at work, but not sell it. It is "source available", not open source. Plain MIT was
+replaced because it allows reselling the app. What the app exports has no conditions.
+
+**D-023 · 2026-12-31 · Content policy for the window**
+The window had no limits (`csp: null`). Now it loads only its own files (the texture worker included) and can only contact
+`api.github.com`. Inline styles stay allowed, because the color strips are drawn with them.

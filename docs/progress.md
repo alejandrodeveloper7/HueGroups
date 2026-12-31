@@ -1,11 +1,19 @@
 # Progress
 
-_Last updated: 2026-12-25 · Version: 0.2.0 (released)_
+_Last updated: 2026-12-31 · Version: 0.3.0_
 
 ## State
 v0.2.0 is released and tested on Windows 11. Color modes work well on UI assets, flat icons,
 cartoon / stylized art and textures with well-separated palettes. Texture mode handles realistic,
 noisy textures; only very extreme cases (near-black areas) need manual corrections.
+
+## Done (v0.3.0)
+- Common base (`src/common/`): settings, English and Spanish, app color, notice of new versions, link for bugs and ideas (D-021).
+- MIT with the Commons Clause (D-022), licenses of the libraries in the zip, forms for issues.
+- The window can only load its own files and ask GitHub for versions (D-023).
+- UI scenarios in headless Chromium with a fake Tauri; the README image is made by the same script.
+- "New group" shows only in Texture mode, as intended (M-011). The toolbar fits from 960 px.
+- To check by hand on Windows: opening the download page, and Texture mode (its worker) under the new content policy.
 
 ## Done (v0.1)
 - Load one or many images (drag & drop or "Add images"); a batch shares one set of color groups.
@@ -34,7 +42,7 @@ noisy textures; only very extreme cases (near-black areas) need manual correctio
 - Public README: demo GIF (the app recolors the bomb live; red, green and blue variants on the side),
   5 highlights, All features, how it works, build and tests. Harness and release details stay in
   `CLAUDE.md` and `docs/`.
-- MIT license (code only).
+- License for the code only; the images are not covered.
 - Texture tests use seeded procedural textures (`tests/helpers/synth-texture.mjs`); `golden-texture.json` regenerated.
 
 ## Known limitations
