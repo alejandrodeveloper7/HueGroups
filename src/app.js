@@ -6,6 +6,8 @@ import { $, esc, setSeg, toast } from './ui/dom.js';
 import { createPicker } from './ui/picker.js';
 import { ColorBackend } from './modes/color.js';
 import { TextureBackend } from './modes/texture.js';
+import { base, onBaseChange, t } from './setup.js';
+import { wireBase } from './common/dialog.js';
 
 // Max OKLab distance to carry an edit over to a new group: after a regroup (REMAP_DIST)
 // and when applying a saved palette (PRESET_DIST, looser because the images differ).
@@ -40,14 +42,14 @@ const editsOf = (skip) => S.groups.map((g, i) => [g.base, S.targets[i], i]).filt
 // ---------------- loading ----------------
 async function addImages(items) {
   const list = items.filter((it) => IO.isImageName(typeof it === 'string' ? it : it.name));
-  if (!list.length) { toast('No supported images (PNG, JPG, BMP, TGA, GIF).', true); return; }
+  if (!list.length) { toast(t('fail.format'), true); return; }
   const errors = [];
   for (const it of list) {
     if (typeof it === 'string' && S.images.some((im) => im.path === it)) continue;
     try { S.images.push(typeof it === 'string' ? await IO.loadFromPath(it) : await IO.loadFromFile(it)); }
     catch (e) { errors.push(String(e)); }
   }
-  if (errors.length) toast(`Couldn't open ${errors.length} file(s): ${errors[0]}`, true);
+  if (errors.length) toast(t('fail.open', errors.length, errors[0]), true);
   if (S.cur < 0 && S.images.length) S.cur = 0;
   pushUndo();
   S.view.fit = true;
@@ -72,7 +74,7 @@ async function rebuild(keepEdits) {
     if (seq !== buildSeq) return;
     setGroups(groups, old);
     await recolorAll();
-  } catch (e) { console.error(e); toast(`Grouping failed: ${e.message || e}`, true); }
+  } catch (e) { console.error(e); toast(t('fail.group', e.message || e), true); }
   finally { setBusy(-1); }
   if (seq === buildSeq) renderAll();
 }
@@ -104,7 +106,7 @@ async function restore(s) {
     S.groups = await backend().restore(S.images, s.model, { mode: S.mode, grouping: S.grouping });
     S.targets = S.groups.map((_, i) => s.targets[i] || null); S.sel.clear();
     await recolorAll();
-  } catch (e) { console.error(e); toast(`Undo failed: ${e.message || e}`, true); }
+  } catch (e) { console.error(e); toast(t('fail.undo', e.message || e), true); }
   finally { setBusy(-1); }
   renderAll();
 }
@@ -153,7 +155,7 @@ function drawView() {
   vctx.imageSmoothingQuality = 'high';
   vctx.drawImage(imgCanvas, ox, oy, w, h);
   $('origBadge').classList.toggle('show', S.showOriginal);
-  const res = imgCanvas.width !== im.w ? ' · preview' : '';
+  const res = imgCanvas.width !== im.w ? ` · ${t('preview')}` : '';
   $('stRight').textContent = `${im.w} × ${im.h} px · ${Math.round(S.view.zoom * 100)}%${res}`;
 }
 function highlight(data, m) {
@@ -210,14 +212,14 @@ async function onImageClick(e) {
       gi = await texture.addGroupAt(S.images, im, x, y);
       setGroups(texture.groups, keep);
       await recolorAll();
-    } catch (err) { console.error(err); toast(`Couldn't add a group: ${err.message || err}`, true); }
+    } catch (err) { console.error(err); toast(t('fail.newGroup', err.message || err), true); }
     finally { setBusy(-1); }
     setTool(null); renderAll();
-    if (gi >= 0) focusGroup(gi, true); else toast('Nothing to group there (transparent area).', true);
+    if (gi >= 0) focusGroup(gi, true); else toast(t('nothingThere'), true);
     return;
   }
   const gi = backend().groupAt(im, x, y);
-  if (gi < 0) { toast('No group there (transparent area).', true); return; }
+  if (gi < 0) { toast(t('noGroupThere'), true); return; }
   setTool(null); focusGroup(gi, true);
 }
 function focusGroup(gi, openIt) {
@@ -225,12 +227,12 @@ function focusGroup(gi, openIt) {
   el.scrollIntoView({ block: 'nearest' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 900);
   if (openIt) picker.open(gi, el.querySelector('.target'));
 }
-function setTool(t) {
-  S.tool = t && S.tool !== t ? t : null;
+function setTool(tool) {
+  S.tool = tool && S.tool !== tool ? tool : null;
   $('btnPick').classList.toggle('on', S.tool === 'pick');
   $('btnNewGroup').classList.toggle('on', S.tool === 'newgroup');
   view.classList.toggle('tool', !!S.tool);
-  $('toolHint').textContent = S.tool === 'pick' ? 'Click the image to find its group.' : S.tool === 'newgroup' ? 'Click a material the groups missed: it becomes its own group.' : '';
+  $('toolHint').textContent = S.tool ? t(`hint.${S.tool}`) : '';
 }
 
 // ---------------- side panels ----------------
@@ -257,7 +259,7 @@ function renderImages() {
   S.images.forEach((im, i) => {
     const el = document.createElement('div'); el.className = 'img-item' + (i === S.cur ? ' on' : '');
     el.appendChild(thumbOf(im));
-    el.insertAdjacentHTML('beforeend', `<div class="txt"><div class="nm" title="${esc(im.path || im.name)}">${esc(im.name)}</div><div class="sz">${im.w} × ${im.h}</div></div><button class="rm" title="Remove from list">×</button>`);
+    el.insertAdjacentHTML('beforeend', `<div class="txt"><div class="nm" title="${esc(im.path || im.name)}">${esc(im.name)}</div><div class="sz">${im.w} × ${im.h}</div></div><button class="rm" title="${esc(t('remove'))}">×</button>`);
     el.onclick = (e) => { if (e.target.classList.contains('rm')) { e.stopPropagation(); if (!S.busy) removeImage(i); return; } S.cur = i; S.view.fit = true; renderImages(); invalidate(); };
     list.appendChild(el);
   });
@@ -268,13 +270,13 @@ function renderGroups() {
   const list = $('groupList'); list.innerHTML = '';
   S.groups.forEach((g, i) => {
     if (g.share < 0.0005) return;
-    const t = S.targets[i], baseHex = E.labToHex(g.base), tHex = t ? E.labToHex(t) : baseHex;
-    const el = document.createElement('div'); el.className = 'group' + (t ? ' changed' : ''); el.dataset.i = i;
+    const tgt = S.targets[i], baseHex = E.labToHex(g.base), tHex = tgt ? E.labToHex(tgt) : baseHex;
+    const el = document.createElement('div'); el.className = 'group' + (tgt ? ' changed' : ''); el.dataset.i = i;
     el.innerHTML = `
-      <input type="checkbox" ${S.sel.has(i) ? 'checked' : ''} title="Select to merge">
-      <div class="strips"><div class="strip old" style="background:${stripCss(g.strip)}"></div><div class="strip new" style="background:${t ? stripCss(backend().newStrip(i)) : 'none'}"></div></div>
-      <button class="target" style="background:${tHex}" title="Change this color"></button>
-      <div class="gmeta"><span><span class="hex">${baseHex}</span>${t ? ` <span class="arrow">→</span> <span class="hex">${tHex}</span>` : ''}</span><span>${(g.share * 100).toFixed(g.share < 0.01 ? 1 : 0)}% ${t ? '<button class="rst" title="Back to original">Reset</button>' : ''}</span></div>`;
+      <input type="checkbox" ${S.sel.has(i) ? 'checked' : ''} title="${esc(t('selectTip'))}">
+      <div class="strips"><div class="strip old" style="background:${stripCss(g.strip)}"></div><div class="strip new" style="background:${tgt ? stripCss(backend().newStrip(i)) : 'none'}"></div></div>
+      <button class="target" style="background:${tHex}" title="${esc(t('changeTip'))}"></button>
+      <div class="gmeta"><span><span class="hex">${baseHex}</span>${tgt ? ` <span class="arrow">→</span> <span class="hex">${tHex}</span>` : ''}</span><span>${(g.share * 100).toFixed(g.share < 0.01 ? 1 : 0)}% ${tgt ? `<button class="rst" title="${esc(t('resetTip'))}">${esc(t('reset'))}</button>` : ''}</span></div>`;
     el.querySelector('input').onchange = (e) => { e.target.checked ? S.sel.add(i) : S.sel.delete(i); updateButtons(); };
     el.querySelector('.target').onclick = (e) => picker.open(i, e.currentTarget);
     const rst = el.querySelector('.rst'); if (rst) rst.onclick = async () => { pushUndo(); S.targets[i] = null; await recolorAll(); renderAll(); };
@@ -297,8 +299,8 @@ function updateButtons() {
   $('btnPick').disabled = !has || busy; $('btnNewGroup').disabled = !has || busy;
   $('btnNewGroup').hidden = !tex;
   const n = S.images.length, stats = backend().stats();
-  $('stLeft').textContent = busy && tex ? 'Working on the textures…'
-    : n ? `${n} image${n > 1 ? 's' : ''}${stats ? ' · ' + stats : ''} · ${S.groups.length} groups${changed ? ` · ${S.targets.filter(Boolean).length} changed` : ''}` : 'No images loaded';
+  $('stLeft').textContent = busy && tex ? t('working')
+    : n ? [t('imageCount', n), stats && t(...stats), t('groupCount', S.groups.length), changed && t('changedCount', S.targets.filter(Boolean).length)].filter(Boolean).join(' · ') : t('noImages');
 }
 function renderAll() { renderImages(); renderGroups(); updateButtons(); invalidate(); }
 
@@ -357,7 +359,7 @@ $('btnMerge').onclick = async () => {
     // the merged group keeps the edit of its members
     if (keepT) { const gi = E.nearestGroup(groups, keepBase, Infinity, (i) => !!S.targets[i]); if (gi >= 0) S.targets[gi] = keepT; }
     await recolorAll();
-  } catch (e) { console.error(e); toast(`Merge failed: ${e.message || e}`, true); }
+  } catch (e) { console.error(e); toast(t('fail.merge', e.message || e), true); }
   finally { setBusy(-1); }
   renderAll();
 };
@@ -398,12 +400,12 @@ if (IO.IS_TAURI && IO.T.webview) {
 // ---------------- export ----------------
 function exportExample() {
   const im = S.images[S.cur] || S.images[0]; if (!im) return;
-  $('exExample').textContent = `e.g. ${IO.stem(im.name)}${$('exSuffix').value}.png`;
+  $('exExample').textContent = t('example', `${IO.stem(im.name)}${$('exSuffix').value}.png`);
 }
 $('btnExport').onclick = () => {
   if (!S.images.length || S.busy) return;
   $('exFolder').value = S.exportFolder;
-  $('exFolder').placeholder = IO.IS_TAURI ? 'Same folder as each source image' : 'Your browser downloads folder';
+  $('exFolder').placeholder = t(IO.IS_TAURI ? 'sameFolder' : 'browserFolder');
   $('exPick').disabled = !IO.IS_TAURI;
   exportExample(); $('exportModal').hidden = false;
 };
@@ -412,16 +414,16 @@ $('exCancel').onclick = () => ($('exportModal').hidden = true);
 $('exPick').onclick = async () => { const d = await IO.pickFolderDialog(); if (d) { S.exportFolder = d; $('exFolder').value = d; } };
 $('exGo').onclick = async () => {
   const suffix = $('exSuffix').value; $('exportModal').hidden = true;
-  if (!suffix && !S.exportFolder) { toast('Add a suffix or choose another folder, so the originals are not overwritten.', true); return; }
+  if (!suffix && !S.exportFolder) { toast(t('needSuffix'), true); return; }
   let ok = 0; const errs = [], n = S.images.length;
   setBusy(+1);
   for (const im of S.images) {
     try {
-      if (S.mode === 'texture') toast(`Rendering ${ok + errs.length + 1} of ${n} at full resolution…`, false, true);
+      if (S.mode === 'texture') toast(t('rendering', ok + errs.length + 1, n), false, true);
       const out = await backend().exportPixels(im);
       if (IO.IS_TAURI) {
         const folder = S.exportFolder || (im.path ? IO.dirOf(im.path) : '');
-        if (!folder) throw new Error('no folder');
+        if (!folder) throw new Error(t('noFolder'));
         const sep = IO.sepOf(folder);
         let path = `${folder}${sep}${IO.stem(im.name)}${suffix}.png`;
         if ($('exSkip').checked) { let k = 2; while (await IO.fileExists(path)) path = `${folder}${sep}${IO.stem(im.name)}${suffix}_${k++}.png`; }
@@ -431,26 +433,26 @@ $('exGo').onclick = async () => {
     } catch (e) { errs.push(`${im.name}: ${e}`); }
   }
   setBusy(-1);
-  if (errs.length) toast(`Exported ${ok}, failed ${errs.length}: ${errs[0]}`, true);
-  else toast(`Exported ${ok} image${ok > 1 ? 's' : ''}${IO.IS_TAURI ? ' to ' + (S.exportFolder || 'the source folder') : ''}.`);
+  if (errs.length) toast(t('exportedSome', ok, errs.length, errs[0]), true);
+  else toast(t('exported', ok, IO.IS_TAURI ? S.exportFolder || t('sourceFolder') : ''));
 };
 
 // ---------------- palette presets ----------------
 $('btnSavePreset').onclick = async () => {
   const mappings = S.groups.map((g, i) => (S.targets[i] ? { from: E.labToHex(g.base), to: E.labToHex(S.targets[i]) } : null)).filter(Boolean);
   const text = JSON.stringify({ app: 'HueGroups', version: 1, mode: S.mode, grouping: S.grouping, hueKeep: S.hueKeep, mappings }, null, 2);
-  if (IO.IS_TAURI) { const p = await IO.saveJsonDialog('palette.json'); if (!p) return; await IO.writeText(p, text); toast('Palette saved.'); }
+  if (IO.IS_TAURI) { const p = await IO.saveJsonDialog('palette.json'); if (!p) return; await IO.writeText(p, text); toast(t('paletteSaved')); }
   else IO.download('palette.json', new Blob([text], { type: 'application/json' }));
 };
 $('btnLoadPreset').onclick = async () => {
-  if (!S.images.length) { toast('Add images first, then load a palette to apply it.', true); return; }
+  if (!S.images.length) { toast(t('imagesFirst'), true); return; }
   if (IO.IS_TAURI) { const p = await IO.openJsonDialog(); if (p) applyPreset(await IO.readText(p)); }
   else $('presetInput').click();
 };
 $('presetInput').onchange = async (e) => { const f = e.target.files[0]; if (f) applyPreset(await f.text()); e.target.value = ''; };
 async function applyPreset(text) {
-  let data; try { data = JSON.parse(text); } catch { toast('That file is not a valid palette.', true); return; }
-  if (!data || !Array.isArray(data.mappings)) { toast('That file is not a HueGroups palette.', true); return; }
+  let data; try { data = JSON.parse(text); } catch { toast(t('fail.palette'), true); return; }
+  if (!data || !Array.isArray(data.mappings)) { toast(t('fail.palette'), true); return; }
   pushUndo();
   if (data.mode && data.mode !== S.mode && MODES.includes(data.mode)) { if (S.mode === 'texture') texture.release(); S.mode = data.mode; setSeg('modeSeg', 'mode', S.mode); }
   if (typeof data.grouping === 'number') { S.grouping = data.grouping; $('grouping').value = S.grouping; }
@@ -463,7 +465,7 @@ async function applyPreset(text) {
   }
   await recolorAll();
   renderAll();
-  toast(`Palette applied: ${hits} of ${data.mappings.length} colors matched.`, hits === 0);
+  toast(t('paletteApplied', hits, data.mappings.length), hits === 0);
 }
 
 // ---------------- keys ----------------
@@ -484,5 +486,15 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => { if (e.key === ' ') setOrig(false); });
 document.addEventListener('contextmenu', (e) => { if (IO.IS_TAURI) e.preventDefault(); });
 
+// ---------------- language, color and new versions (common base) ----------------
+/** Everything that shows a text. Also after changing the language. */
+function renderTexts() {
+  base.localize();
+  $('toolHint').textContent = S.tool ? t(`hint.${S.tool}`) : '';
+  renderAll();
+}
+const refreshBase = wireBase(base, { settings: $('btnSettings'), update: $('btnUpdate'), failed: (msg) => toast(msg, true) });
+onBaseChange((name) => { if (name === 'lang') renderTexts(); refreshBase(); });
+
 window.__hg = { S, addImages, E, backend, rebuild, setMode, onImageClick, setTool, picker }; // for testing
-renderAll();
+renderTexts();

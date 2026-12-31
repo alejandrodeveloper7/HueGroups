@@ -57,7 +57,7 @@ export class ColorBackend {
       return i === undefined || !this.lut ? hex : E.rgbToHex(this.lut[3 * i], this.lut[3 * i + 1], this.lut[3 * i + 2]);
     });
   }
-  stats() { return this.pal ? `${this.pal.count.toLocaleString('en')} unique colors` : ''; }
+  stats() { return this.pal ? ['stats.colors', this.pal.count] : null; }
   snapshot() { return { pal: this.pal, grp: this.grp }; }
   async restore(images, snap) {
     this.pal = snap.pal; this.grp = snap.grp; this.lut = null;

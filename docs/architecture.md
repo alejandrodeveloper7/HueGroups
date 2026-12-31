@@ -20,6 +20,7 @@ HueGroups.exe (Rust, Tauri 2)        WebView2 window (src/)
 | Mode backends | `src/modes/color.js`, `src/modes/texture.js` | One interface per mode (D-020); texture talks to the worker | Touch DOM |
 | Worker | `src/workers/texture-worker.js` | Holds full-res textures + analysis, runs texture.js | Know about UI |
 | App / UI | `src/app.js`, `src/ui/*`, `src/io.js` | State, rendering, tools, undo, export, presets | Re-implement engine math or branch on mode beyond picking the backend |
+| Common base | `src/common/`, `src/setup.js`, `src/i18n.js` | Settings, languages, color, new versions | Know about images; be edited for one app |
 | Markup / style | `src/index.html`, `src/styles.css` | Layout, dark theme via CSS variables | Inline colors outside variables |
 
 ## Data flow
@@ -56,7 +57,7 @@ nearest base color.
   (target x86_64-pc-windows-msvc) → rcedit sets FileDescription → metadata check → zip.
   A push to `main` whose version has no tag yet creates tag `vX.Y.Z` + GitHub Release (D-017). Release profile: LTO, 1 codegen unit, strip, panic=abort.
 - No bundler: `frontendDist` is `../src`, served as-is. `withGlobalTauri: true`.
-- Output: `HueGroups-X.Y.Z-portable-win64.zip` = `HueGroups/HueGroups.exe` + `README.txt`.
+- Output: `HueGroups-X.Y.Z-portable-win64.zip` = `HueGroups/HueGroups.exe` + `README.txt` + `LICENSE.txt` + `THIRD-PARTY-NOTICES.txt`.
 - Legacy local cross-compile (gnu, needs WebView2Loader.dll): see D-012.
 
 ## Where new things go

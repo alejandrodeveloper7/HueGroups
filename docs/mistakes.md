@@ -44,3 +44,8 @@ batch (18·√n, max 48).
 **M-010 · Synthetic test noise that is too easy**
 Equal noise on R, G and B keeps the hue intact, so color mode already separated the "noisy" test
 materials. Real fabric noise is per channel. Make synthetic tests at least as hard as the real case.
+
+**M-011 · `hidden` lost against `display` in the styles**
+"New group" had the `hidden` attribute outside Texture mode, but `button { display: inline-flex }` showed it anyway. A general
+`[hidden] { display: none !important; }` fixes every case. Tests should ask whether something is visible, not whether it has
+the attribute.

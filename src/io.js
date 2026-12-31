@@ -1,4 +1,6 @@
 // File I/O for both runtimes: Tauri (desktop app) and a plain browser (headless tests).
+import { t } from './setup.js';
+
 export const T = window.__TAURI__;
 export const IS_TAURI = !!(T && T.core);
 export const EXTS = ['png', 'jpg', 'jpeg', 'bmp', 'tga', 'gif'];
@@ -40,9 +42,9 @@ export function download(name, blob) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
-export const openImagesDialog = () => T.dialog.open({ multiple: true, filters: [{ name: 'Images', extensions: EXTS }] });
+export const openImagesDialog = () => T.dialog.open({ multiple: true, filters: [{ name: t('images'), extensions: EXTS }] });
 export const pickFolderDialog = () => T.dialog.open({ directory: true });
-export const saveJsonDialog = (name) => T.dialog.save({ defaultPath: name, filters: [{ name: 'Palette', extensions: ['json'] }] });
-export const openJsonDialog = () => T.dialog.open({ filters: [{ name: 'Palette', extensions: ['json'] }] });
+export const saveJsonDialog = (name) => T.dialog.save({ defaultPath: name, filters: [{ name: t('palette'), extensions: ['json'] }] });
+export const openJsonDialog = () => T.dialog.open({ filters: [{ name: t('palette'), extensions: ['json'] }] });
 export const readText = (path) => T.core.invoke('read_text', { path });
 export const writeText = (path, text) => T.core.invoke('write_text', { path, text });

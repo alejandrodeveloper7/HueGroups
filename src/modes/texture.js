@@ -113,7 +113,7 @@ export class TextureBackend {
     const f = makeTransform(g.base, t, this.hueKeep);
     return g.strip.map((hex) => labToHex(f(...rgbToOklab(...hexToRgb(hex)))));
   }
-  stats() { return 'texture mode'; }
+  stats() { return ['stats.texture']; }
   snapshot() { return { snap: this.snap, groups: this._groups, assigns: this.assigns }; }
   async restore(images, s, opts = { grouping: 50 }) {
     if (!s || !s.snap) return this.rebuild(images, opts);

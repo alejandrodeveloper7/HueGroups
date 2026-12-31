@@ -5,42 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HueGroups</title>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="common/common.css">
 </head>
 <body>
 <header class="toolbar">
   <div class="brand"><span class="logo"></span>HueGroups</div>
   <div class="tb-group">
-    <button id="btnOpen" title="Add images (Ctrl+O)"><i class="ic ic-plus"></i>Add images</button>
-    <button id="btnExport" class="primary" title="Export all (Ctrl+E)" disabled><i class="ic ic-export"></i>Export</button>
+    <button id="btnOpen" data-t-title="addTip"><i class="ic ic-plus"></i><span data-t="add">Add images</span></button>
+    <button id="btnExport" class="primary" data-t-title="exportTip" disabled><i class="ic ic-export"></i><span data-t="export">Export</span></button>
   </div>
   <div class="tb-sep"></div>
   <div class="tb-group">
-    <button id="btnUndo" class="icon" title="Undo (Ctrl+Z)" disabled><i class="ic ic-undo"></i></button>
-    <button id="btnRedo" class="icon" title="Redo (Ctrl+Y)" disabled><i class="ic ic-redo"></i></button>
+    <button id="btnUndo" class="icon" data-t-title="undo" disabled><i class="ic ic-undo"></i></button>
+    <button id="btnRedo" class="icon" data-t-title="redo" disabled><i class="ic ic-redo"></i></button>
   </div>
   <div class="tb-sep"></div>
   <div class="tb-group">
-    <button id="btnCompare" title="Hold to see the original (or hold Space)" disabled><i class="ic ic-compare"></i>Original</button>
-    <button id="btnFit" class="icon" title="Fit (F)"><i class="ic ic-fit"></i></button>
-    <button id="btn100" class="icon text" title="Actual pixels (1)">1:1</button>
-    <div class="seg" id="bgSeg" title="Preview background">
-      <button data-bg="checker" class="on" title="Checker"><i class="sw-mini checker"></i></button>
-      <button data-bg="dark" title="Dark"><i class="sw-mini dark"></i></button>
-      <button data-bg="light" title="Light"><i class="sw-mini light"></i></button>
+    <button id="btnCompare" data-t-title="originalTip" disabled><i class="ic ic-compare"></i><span data-t="original">Original</span></button>
+    <button id="btnFit" class="icon" data-t-title="fit"><i class="ic ic-fit"></i></button>
+    <button id="btn100" class="icon text" data-t-title="actual">1:1</button>
+    <div class="seg" id="bgSeg" data-t-title="background">
+      <button data-bg="checker" class="on" data-t-title="checker"><i class="sw-mini checker"></i></button>
+      <button data-bg="dark" data-t-title="dark"><i class="sw-mini dark"></i></button>
+      <button data-bg="light" data-t-title="light"><i class="sw-mini light"></i></button>
     </div>
   </div>
   <div class="spacer"></div>
   <div class="tb-group">
-    <button id="btnLoadPreset" title="Load a saved palette mapping"><i class="ic ic-open"></i>Load palette</button>
-    <button id="btnSavePreset" title="Save the current color changes" disabled><i class="ic ic-save"></i>Save palette</button>
+    <button id="btnLoadPreset" data-t-title="loadTip"><i class="ic ic-open"></i><span data-t="load">Load palette</span></button>
+    <button id="btnSavePreset" data-t-title="saveTip" disabled><i class="ic ic-save"></i><span data-t="save">Save palette</span></button>
+    <button id="btnSettings" class="icon" data-t-title="base.settings"><i class="ic ic-settings"></i></button>
+    <button id="btnUpdate" class="primary" hidden></button>
   </div>
 </header>
 
 <main class="layout">
   <aside class="panel left">
-    <div class="panel-head"><span>Images</span><span class="count" id="imgCount">0</span></div>
+    <div class="panel-head"><span data-t="images">Images</span><span class="count" id="imgCount">0</span></div>
     <div class="img-list" id="imgList"></div>
-    <div class="panel-foot hint">Every image in the list shares the same color groups, so one change applies to the whole batch.</div>
+    <div class="panel-foot hint" data-t="batchHint"></div>
   </aside>
 
   <section class="viewer" id="viewer">
@@ -48,87 +51,87 @@
     <div class="empty" id="empty">
       <div class="drop-card">
         <div class="drop-icon"></div>
-        <h2>Drop images here</h2>
-        <p>or <a href="#" id="emptyBrowse">browse your files</a></p>
-        <p class="small">PNG, JPG, BMP, TGA, GIF · drop several to edit them as a batch</p>
+        <h2 data-t="dropHere">Drop images here</h2>
+        <p><a href="#" id="emptyBrowse" data-t="browse">or browse your files</a></p>
+        <p class="small" data-t="formats"></p>
       </div>
     </div>
-    <div class="drop-overlay" id="dropOverlay"><div>Drop to add images</div></div>
-    <div class="badge" id="origBadge">Original</div>
-    <div class="busy-badge"><span class="spin"></span>Analyzing…</div>
+    <div class="drop-overlay" id="dropOverlay"><div data-t="dropAdd"></div></div>
+    <div class="badge" id="origBadge" data-t="original">Original</div>
+    <div class="busy-badge"><span class="spin"></span><span data-t="analyzing">Analyzing…</span></div>
   </section>
 
   <aside class="panel right">
-    <div class="panel-head"><span>Color groups</span><span class="count" id="grpCount">0</span></div>
+    <div class="panel-head"><span data-t="groups">Color groups</span><span class="count" id="grpCount">0</span></div>
     <div class="controls">
       <div class="row">
-        <label>Mode</label>
+        <label data-t="mode">Mode</label>
         <div class="seg wide" id="modeSeg">
-          <button data-mode="ui" title="Flat UI: few colors, anti-aliased edges, soft button gradients">UI / Flat</button>
-          <button data-mode="illustration" class="on" title="Shaded art: hue-shifted shadows and highlights">Illustration</button>
-          <button data-mode="texture" title="Realistic or noisy textures (denim, skin, blood…): groups by material area, not by single colors">Texture</button>
+          <button data-mode="ui" data-t-title="mode.ui.tip" data-t="mode.ui">UI / Flat</button>
+          <button data-mode="illustration" class="on" data-t-title="mode.illustration.tip" data-t="mode.illustration">Illustration</button>
+          <button data-mode="texture" data-t-title="mode.texture.tip" data-t="mode.texture">Texture</button>
         </div>
       </div>
       <div class="row">
-        <label>Grouping</label>
+        <label data-t="grouping">Grouping</label>
         <div class="slider-wrap">
-          <span class="sl-lab">Split</span>
+          <span class="sl-lab" data-t="split">Split</span>
           <input type="range" id="grouping" min="0" max="100" value="50">
-          <span class="sl-lab">Merge</span>
+          <span class="sl-lab" data-t="join">Merge</span>
         </div>
       </div>
       <div class="row">
-        <label title="How much of the original hue variation (e.g. warm shadows on yellow) is kept in the new color">Hue shifts</label>
+        <label data-t-title="hue.tip" data-t="hue">Hue shifts</label>
         <div class="slider-wrap">
-          <span class="sl-lab">Flatten</span>
+          <span class="sl-lab" data-t="flatten">Flatten</span>
           <input type="range" id="hueKeep" min="0" max="100" value="50">
-          <span class="sl-lab">Keep</span>
+          <span class="sl-lab" data-t="keep">Keep</span>
         </div>
       </div>
       <div class="row actions">
-        <button id="btnPick" disabled title="Click the image to find its group (I)"><i class="ic ic-pick"></i>Pick</button>
-        <button id="btnNewGroup" disabled hidden title="Click a material the groups missed to make it its own group (N)"><i class="ic ic-plus"></i>New group</button>
+        <button id="btnPick" disabled data-t-title="pickTip"><i class="ic ic-pick"></i><span data-t="pick">Pick</span></button>
+        <button id="btnNewGroup" disabled hidden data-t-title="newGroupTip"><i class="ic ic-plus"></i><span data-t="newGroup">New group</span></button>
       </div>
       <div class="tool-hint" id="toolHint"></div>
       <div class="row actions">
-        <button id="btnMerge" disabled title="Merge the checked groups into one">Merge selected</button>
-        <button id="btnResetAll" disabled title="Undo all color changes">Reset colors</button>
+        <button id="btnMerge" disabled data-t-title="mergeTip" data-t="merge">Merge selected</button>
+        <button id="btnResetAll" disabled data-t-title="resetAllTip" data-t="resetAll">Reset colors</button>
       </div>
     </div>
     <div class="group-list" id="groupList"></div>
   </aside>
 </main>
 
-<footer class="status" id="status"><span id="stLeft">No images loaded</span><span id="stRight"></span></footer>
+<footer class="status" id="status"><span id="stLeft"></span><span id="stRight"></span></footer>
 
 <!-- color picker -->
 <div class="picker" id="picker" hidden>
-  <div class="pk-head"><span id="pkTitle">Group color</span><button class="icon x" id="pkClose" title="Close">×</button></div>
+  <div class="pk-head"><span id="pkTitle" data-t="groupColor">Group color</span><button class="icon x" id="pkClose" data-t-title="base.close">×</button></div>
   <canvas id="pkSV" width="232" height="160"></canvas>
   <canvas id="pkHue" width="232" height="14"></canvas>
   <div class="pk-row">
-    <div class="pk-compare"><span id="pkOld" title="Original"></span><span id="pkNew" title="New"></span></div>
+    <div class="pk-compare"><span id="pkOld" data-t-title="original"></span><span id="pkNew" data-t-title="new"></span></div>
     <input id="pkHex" spellcheck="false" maxlength="7">
-    <button id="pkReset" title="Back to the original color">Reset</button>
+    <button id="pkReset" data-t-title="resetTip" data-t="reset">Reset</button>
   </div>
-  <div class="pk-hint">Shading, highlights and gradients follow the new color.</div>
+  <div class="pk-hint" data-t="pickerHint"></div>
 </div>
 
 <!-- export dialog -->
 <div class="modal-back" id="exportModal" hidden>
   <div class="modal">
-    <h3>Export images</h3>
+    <h3 data-t="exportTitle">Export images</h3>
     <div class="field">
-      <label>Output folder</label>
-      <div class="inline"><input id="exFolder" readonly placeholder="Same folder as each source image"><button id="exPick">Choose…</button></div>
+      <label data-t="folder">Output folder</label>
+      <div class="inline"><input id="exFolder" readonly><button id="exPick" data-t="choose">Choose…</button></div>
     </div>
     <div class="field">
-      <label>File name suffix</label>
+      <label data-t="suffix">File name suffix</label>
       <input id="exSuffix" value="_recolor" spellcheck="false">
       <div class="small" id="exExample"></div>
     </div>
-    <div class="field check"><label><input type="checkbox" id="exSkip" checked> Don't overwrite existing files (adds a number)</label></div>
-    <div class="modal-foot"><button id="exCancel">Cancel</button><button class="primary" id="exGo">Export</button></div>
+    <div class="field check"><label><input type="checkbox" id="exSkip" checked> <span data-t="skip"></span></label></div>
+    <div class="modal-foot"><button id="exCancel" data-t="cancel">Cancel</button><button class="primary" id="exGo" data-t="export">Export</button></div>
   </div>
 </div>
 
